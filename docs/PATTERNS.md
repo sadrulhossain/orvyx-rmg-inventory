@@ -89,3 +89,12 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Printing**: the browser prints; "Save as PDF" is its own option, so there is no PDF library. Mount `<Printable>` and call `window.print()`, or use `<PrintDialog>` for a preview.
   `<PrintDocument title fields columns rows signatures />` is a one-off document with the letterhead from Settings; `<LabelSheet labels={[{ code, title, lines }]} />` is a QR label sheet.
   Admin: `labels: (row) => ({ code, title, lines })` on a module config adds "Print labels" for the rows on screen.
+
+## Master data (RI1)
+- **Dropdowns**: `GET <resource>/options` returns every row as `{id, label}` (needs `<module>.view`), registered before the resource route. Admin: `optionsFrom` on a form field, `optionsEndpoint` on a list filter.
+- **Codes and names** are unique ignoring case: `new UniqueInsensitive(table, column, $ignore)` plus a `lower(column)` unique index.
+- **Two-word resources** name their route parameter: `->parameters(['unit-conversions' => 'unitConversion'])`, or update requests cannot find the record.
+- **CSV references**: `new CsvLookup(Model::class, 'code')` validates and resolves a cell that names another record.
+- **Deleting**: foreign keys use `restrictOnDelete()`; the API answers 409 `in_use`. Give records that must stay selectable an `active` flag.
+- **Starting records** (units, categories, certifications) are seeded only into an empty table.
+- Create one table per `Schema::create` call with a literal name: static analysis reads columns from migrations.

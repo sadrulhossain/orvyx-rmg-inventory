@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -19,6 +20,11 @@ final class JsonErrorRenderer
     {
         if ($e instanceof ValidationException) {
             return $this->response(422, 'validation_failed', $e->getMessage(), $e->errors());
+        }
+
+        // 23001 / 23503: deleting a record that other records point to.
+        if ($e instanceof QueryException && in_array((string) $e->getCode(), ['23001', '23503'], true)) {
+            return $this->response(409, 'in_use', 'Other records use this one, so it cannot be deleted.');
         }
 
         if ($e instanceof AuthenticationException) {
