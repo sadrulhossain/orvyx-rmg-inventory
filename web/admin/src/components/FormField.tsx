@@ -146,10 +146,10 @@ function CheckGroup({
 }) {
   const toggle = (option: FieldOption, on: boolean) => {
     const key = String(option.value)
-    onChange(on ? [...value.filter((v) => v !== key), key] : value.filter((v) => v !== key))
+    onChange(on ? [...value.filter((v) => String(v) !== key), key] : value.filter((v) => String(v) !== key))
   }
   const box = (option: FieldOption, name = option.label) => (
-    <input type="checkbox" className="size-4" aria-label={`${label}: ${name}`} checked={value.includes(String(option.value))} onChange={(e) => toggle(option, e.target.checked)} />
+    <input type="checkbox" className="size-4" aria-label={`${label}: ${name}`} checked={value.map(String).includes(String(option.value))} onChange={(e) => toggle(option, e.target.checked)} />
   )
 
   if (!options.some((o) => o.group)) {

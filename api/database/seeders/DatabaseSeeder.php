@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             BuyerModuleSeeder::class,
             SupplierModuleSeeder::class,
             SupplierMaterialModuleSeeder::class,
+            StyleModuleSeeder::class,
+            OrderModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,
             OauthClientSeeder::class,

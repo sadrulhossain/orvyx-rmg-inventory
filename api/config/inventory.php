@@ -22,6 +22,12 @@ return [
 
     'default_batches' => 12,
 
+    'packing_methods' => [
+        'solid_solid' => 'Solid colour, solid size',
+        'solid_assorted' => 'Solid colour, assorted sizes',
+        'assorted' => 'Assorted colours and sizes',
+    ],
+
     // Who owns the goods in a stock entry.
     'ownership' => [
         'own' => 'Own',
@@ -79,6 +85,12 @@ return [
 
     // Document status flows: status => statuses it may move to. The first status is the starting one.
     'flows' => [
+        'order' => [
+            'draft' => ['confirmed', 'cancelled'],
+            'confirmed' => ['closed', 'cancelled'],
+            'closed' => [],
+            'cancelled' => [],
+        ],
         'requisition' => [
             'draft' => ['submitted', 'cancelled'],
             'submitted' => ['approved', 'rejected', 'cancelled'],
