@@ -141,7 +141,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
 
   const rows = list.data?.data ?? []
   // Menu, role and user edits can change the signed-in user's sidebar, so it reloads after every write.
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] }), queryClient.invalidateQueries({ queryKey: ['menus'] })])
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] }), queryClient.invalidateQueries({ queryKey: ['menus'] }), queryClient.invalidateQueries({ queryKey: ['options'] })])
 
   const remove = useMutation({
     mutationFn: (row: Row) => api.request('DELETE', `${config.endpoint}/${row.id}`),
@@ -150,7 +150,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       setDeleting(null)
       void refresh()
     },
-    onError: () => toast.error(`Could not delete the ${config.noun.toLowerCase()}`),
+    onError: (error) => toast.error(error instanceof ApiError && error.status === 409 ? error.message : `Could not delete the ${config.noun.toLowerCase()}`),
   })
 
   const act = useMutation({
@@ -341,7 +341,7 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
 function OptionsField({ field, value, error, onChange }: { field: CrudField; value: unknown; error?: string; onChange: (value: unknown) => void }) {
   const remote = field.optionsFrom
   const options = useQuery({
-    queryKey: ['options', remote?.endpoint],
+    queryKey: ['options', remote?.endpoint, 'field'],
     enabled: remote !== undefined,
     staleTime: 60_000,
     queryFn: async () => ((await api.request('GET', remote!.endpoint)) as { data: never[] }).data.filter(remote!.filter ?? (() => true)).map(remote!.map),
