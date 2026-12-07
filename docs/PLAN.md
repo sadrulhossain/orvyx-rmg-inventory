@@ -55,7 +55,7 @@ Covers what a garment factory's store and purchasing office does, from order req
 | Materials | materials, material_categories, units, unit_conversions, certifications, lot_certificates | categories map to store divisions |
 | Orders and styles | styles, style_bom_lines, orders, order_lines, certification_order | an order copies the style's bill of materials into its plan; packing rules are on the order, documents are attachments |
 | Planning | order_plans, plan_materials, batches | a batch has one size and one shade lot |
-| Purchasing | requisitions, purchase_orders, po_lines, deliveries, invoices | a PO line can have many deliveries; a delivery belongs to one invoice |
+| Purchasing | requisitions, requisition_lines, purchase_orders, purchase_order_lines, deliveries, delivery_lines, invoices | a PO line can have many deliveries; a delivery belongs to at most one invoice; free-issue goods have a buyer and no purchase order |
 | Store | lots, locations, stock_entries, adjustments, returns_to_supplier | balances are sums of entries |
 | Issues | issue_requests, issues, issue_lines | an issue names the order and the destination |
 | Payments | payments, payment_allocations | invoice status is calculated |

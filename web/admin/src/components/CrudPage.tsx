@@ -84,6 +84,9 @@ export interface CrudConfig {
   csv?: { export?: boolean; import?: string[] }
   /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
   attachments?: string
+  /** Where the form's values differ from the API's (money is typed in taka, stored in paisa). */
+  toForm?: (row: Row) => Record<string, unknown>
+  toPayload?: (body: Record<string, unknown>) => Record<string, unknown>
   /** QR labels for the rows on screen. */
   labels?: (row: Row) => Label
 }
@@ -289,16 +292,17 @@ export function CrudPage({ config }: { config: CrudConfig }) {
 
 function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
-  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ?? {}) }))
+  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ? (config.toForm?.(row) ?? row) : {}) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }))
   const visible = config.fields.filter((f) => !f.when || f.when(values, row))
 
+  const body = () => (config.toPayload ?? ((b: Record<string, unknown>) => b))(payload(visible, values))
   const save = useMutation({
     mutationFn: () =>
       row
-        ? api.request('PATCH', `${config.endpoint}/${row.id}`, { body: payload(visible, values) })
-        : api.request('POST', config.endpoint, { body: payload(visible, values) }),
+        ? api.request('PATCH', `${config.endpoint}/${row.id}`, { body: body() })
+        : api.request('POST', config.endpoint, { body: body() }),
     onSuccess: () => {
       toast.success(`${config.noun} saved`)
       onDone()

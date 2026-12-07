@@ -22,6 +22,15 @@ return [
 
     'default_batches' => 12,
 
+    // How much more than a purchase order line may be received, in percent of the line quantity.
+    'over_receipt_percent' => 5,
+
+    'inspection_results' => [
+        'passed' => 'Passed',
+        'failed' => 'Failed',
+        'hold' => 'On hold',
+    ],
+
     'packing_methods' => [
         'solid_solid' => 'Solid colour, solid size',
         'solid_assorted' => 'Solid colour, assorted sizes',
@@ -107,6 +116,11 @@ return [
             'received' => ['closed'],
             'closed' => [],
             'cancelled' => [],
+        ],
+        'delivery' => [
+            'pending' => ['approved', 'rejected'],
+            'approved' => [],
+            'rejected' => [],
         ],
         'issue_request' => [
             'draft' => ['submitted', 'cancelled'],
