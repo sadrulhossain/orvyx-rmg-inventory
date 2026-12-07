@@ -20,4 +20,25 @@ return [
         'email' => true,
     ],
 
+    'requisition.submitted' => [
+        'subject' => 'Requisition {number} is waiting for approval',
+        'body' => 'Requisition {number} was submitted and is waiting for your approval.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'purchase_order.submitted' => [
+        'subject' => 'Purchase order {number} is waiting for approval',
+        'body' => 'Purchase order {number} was submitted and is waiting for your approval.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'delivery.pending' => [
+        'subject' => 'Check-in {number} is waiting for approval',
+        'body' => 'Goods were checked in as {number}. Approve it to add them to stock.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];

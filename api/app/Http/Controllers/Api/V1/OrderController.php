@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Support\ListQuery;
 use App\Support\Lists\OrderList;
 use App\Support\Orders;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -27,6 +28,14 @@ class OrderController extends Controller
         Gate::authorize('viewAny', Order::class);
 
         return OrderResource::collection(OrderList::query($request)->paginate(ListQuery::perPage($request))->withQueryString());
+    }
+
+    /** All orders as id and label, newest first, for dropdowns */
+    public function options(): JsonResponse
+    {
+        Gate::authorize('viewAny', Order::class);
+
+        return response()->json(['data' => Order::query()->orderByDesc('id')->get(['id', 'number'])->map(fn (Order $o) => ['id' => $o->id, 'label' => $o->number])->values()]);
     }
 
     /** Show an order with its breakdown */

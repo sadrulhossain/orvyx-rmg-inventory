@@ -11,11 +11,28 @@ import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
+import { CheckInPage } from './purchasing/CheckInPage'
+import { DeliveriesPage } from './purchasing/configs'
+import { DeliveryPage } from './purchasing/DeliveryPage'
+import { LotPage } from './purchasing/LotPage'
+import { PurchaseOrderPage } from './purchasing/PurchaseOrderPage'
+import { RequisitionPage } from './purchasing/RequisitionPage'
 import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
 
 /** Modules that need more than the plain page; everything else renders CrudPage directly. */
-const pages: Record<string, ComponentType<{ config: CrudConfig }>> = {}
+const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage }
+
+/** Records that are more than a form have their own page. */
+const records: [path: string, permission: string, Page: ComponentType][] = [
+  ['orders/:id', 'orders.view', OrderPage],
+  ['styles/:id', 'styles.view', StylePage],
+  ['requisitions/:id', 'requisitions.view', RequisitionPage],
+  ['purchase-orders/:id', 'purchase_orders.view', PurchaseOrderPage],
+  ['deliveries/new', 'deliveries.create', CheckInPage],
+  ['deliveries/:id', 'deliveries.view', DeliveryPage],
+  ['lots/:id', 'lots.view', LotPage],
+]
 
 export const router = createBrowserRouter([
   // Public: the OAuth redirect target, and the post-logout page.
@@ -46,23 +63,14 @@ export const router = createBrowserRouter([
           ),
         }
       }),
-      // One order or style: more than a form, so it has its own page.
-      {
-        path: 'orders/:id',
+      ...records.map(([path, permission, Page]) => ({
+        path,
         element: (
-          <RequirePermission permission="orders.view">
-            <OrderPage />
+          <RequirePermission permission={permission}>
+            <Page />
           </RequirePermission>
         ),
-      },
-      {
-        path: 'styles/:id',
-        element: (
-          <RequirePermission permission="styles.view">
-            <StylePage />
-          </RequirePermission>
-        ),
-      },
+      })),
       {
         path: settings.path.slice(1),
         element: (
