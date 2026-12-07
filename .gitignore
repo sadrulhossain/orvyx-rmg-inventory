@@ -35,3 +35,7 @@ next-env.d.ts
 
 # Backups (scripts/backup.sh) and production env
 backups/
+
+# Browser test output
+web/admin/e2e/screenshots/
+web/admin/e2e/.results/
