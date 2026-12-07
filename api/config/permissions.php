@@ -104,6 +104,22 @@ return [
             'update' => 'Edit supplier materials',
             'delete' => 'Delete supplier materials',
         ],
+        'styles' => [
+            'view' => 'View Styles',
+            'create' => 'Create Styles',
+            'update' => 'Edit Styles',
+            'delete' => 'Delete Styles',
+        ],
+        'orders' => [
+            'view' => 'View Orders',
+            'create' => 'Create Orders',
+            'update' => 'Edit Orders',
+            'delete' => 'Delete Orders',
+        ],
+        'order_plans' => [
+            'view' => 'View order plans and material requirements',
+            'update' => 'Edit order plans and batches',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -132,30 +148,41 @@ return [
             'buyers.view', 'buyers.create', 'buyers.update', 'buyers.delete',
             'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete',
             'supplier_materials.view', 'supplier_materials.create', 'supplier_materials.update', 'supplier_materials.delete',
+            'styles.view', 'styles.create', 'styles.update', 'styles.delete',
+            'orders.view', 'orders.create', 'orders.update', 'orders.delete',
+            'order_plans.view', 'order_plans.update',
         ],
         'general_manager' => [
             'dashboard.view',
             'units.view', 'unit_conversions.view', 'material_categories.view', 'colours.view', 'sizes.view', 'certifications.view', 'materials.view', 'buyers.view', 'suppliers.view', 'supplier_materials.view',
+            'styles.view', 'orders.view', 'order_plans.view',
         ],
         'merchandiser' => [
             'dashboard.view',
             'buyers.view', 'buyers.create', 'buyers.update', 'buyers.delete', 'colours.view', 'colours.create', 'colours.update', 'sizes.view', 'sizes.create', 'sizes.update', 'materials.view', 'material_categories.view', 'units.view', 'unit_conversions.view', 'certifications.view', 'suppliers.view', 'supplier_materials.view',
+            'styles.view', 'styles.create', 'styles.update', 'styles.delete',
+            'orders.view', 'orders.create', 'orders.update', 'orders.delete',
+            'order_plans.view', 'order_plans.update',
         ],
         'purchase_officer' => [
             'dashboard.view',
             'suppliers.view', 'suppliers.create', 'suppliers.update', 'suppliers.delete', 'supplier_materials.view', 'supplier_materials.create', 'supplier_materials.update', 'supplier_materials.delete', 'materials.view', 'materials.create', 'materials.update', 'material_categories.view', 'colours.view', 'sizes.view', 'units.view', 'unit_conversions.view', 'certifications.view',
+            'styles.view', 'orders.view', 'order_plans.view',
         ],
         'store_manager' => [
             'dashboard.view',
             'materials.view', 'materials.create', 'materials.update', 'material_categories.view', 'material_categories.create', 'material_categories.update', 'colours.view', 'colours.create', 'colours.update', 'sizes.view', 'sizes.create', 'sizes.update', 'units.view', 'units.create', 'units.update', 'unit_conversions.view', 'unit_conversions.create', 'unit_conversions.update', 'certifications.view', 'suppliers.view', 'supplier_materials.view',
+            'styles.view', 'orders.view', 'order_plans.view',
         ],
         'storekeeper' => [
             'dashboard.view',
             'materials.view', 'material_categories.view', 'colours.view', 'sizes.view', 'units.view', 'unit_conversions.view', 'certifications.view',
+            'orders.view', 'order_plans.view',
         ],
         'accounts_officer' => [
             'dashboard.view',
             'suppliers.view', 'buyers.view',
+            'orders.view',
         ],
         'viewer' => ['dashboard.view'],
     ],

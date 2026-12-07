@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Order;
+use App\Models\Style;
 use App\Models\Supplier;
 use App\Models\User;
 
@@ -18,7 +20,7 @@ use App\Models\User;
 return [
 
     'types' => [
-        'user' => User::class, 'supplier' => Supplier::class,
+        'user' => User::class, 'supplier' => Supplier::class, 'style' => Style::class, 'order' => Order::class,
     ],
 
     'extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'csv', 'txt', 'docx', 'xlsx'],

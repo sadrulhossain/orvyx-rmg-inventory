@@ -98,3 +98,8 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Deleting**: foreign keys use `restrictOnDelete()`; the API answers 409 `in_use`. Give records that must stay selectable an `active` flag.
 - **Starting records** (units, categories, certifications) are seeded only into an empty table.
 - Create one table per `Schema::create` call with a literal name: static analysis reads columns from migrations.
+
+## Orders and plans (RI2)
+- **Detail pages**: when a record is more than a form (order, style), the list links to `/<module>/:id` with its own route in `router.tsx`; lists of lines are saved whole (`PUT .../lines`), the API adds, changes and removes to match, auditing each.
+- **Rules** of a document live in one class (`App\Support\Orders`); status moves come from `config/inventory.php` flows, and a status with no next status is locked.
+- **Calculated quantities** are worked out in PostgreSQL numerics (`App\Support\Requirements`), rounded up, never stored and never floats; the admin shows the strings it receives.

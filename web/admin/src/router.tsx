@@ -3,6 +3,8 @@ import { createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
 import { CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
+import { OrderPage } from './merch/OrderPage'
+import { StylePage } from './merch/StylePage'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
@@ -44,6 +46,23 @@ export const router = createBrowserRouter([
           ),
         }
       }),
+      // One order or style: more than a form, so it has its own page.
+      {
+        path: 'orders/:id',
+        element: (
+          <RequirePermission permission="orders.view">
+            <OrderPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'styles/:id',
+        element: (
+          <RequirePermission permission="styles.view">
+            <StylePage />
+          </RequirePermission>
+        ),
+      },
       {
         path: settings.path.slice(1),
         element: (

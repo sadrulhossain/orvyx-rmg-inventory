@@ -19,12 +19,16 @@ use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
+use App\Http\Controllers\Api\V1\OrderBreakdownController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\OrderPlanController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\SizeController;
+use App\Http\Controllers\Api\V1\StyleController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierCsvController;
 use App\Http\Controllers\Api\V1\SupplierMaterialController;
@@ -114,6 +118,20 @@ Route::prefix('v1')->group(function (): void {
         Route::get('supplier-materials/export', [SupplierMaterialCsvController::class, 'export']);
         Route::post('supplier-materials/import', [SupplierMaterialCsvController::class, 'import']);
         Route::apiResource('supplier-materials', SupplierMaterialController::class)->parameters(['supplier-materials' => 'supplierMaterial']);
+        Route::get('styles/options', [StyleController::class, 'options']);
+        Route::put('styles/{style}/bom', [StyleController::class, 'bom']);
+        Route::apiResource('styles', StyleController::class);
+        Route::apiResource('orders', OrderController::class);
+        Route::put('orders/{order}/lines', [OrderBreakdownController::class, 'lines']);
+        Route::patch('orders/{order}/status', [OrderBreakdownController::class, 'status']);
+        Route::get('orders/{order}/plan', [OrderPlanController::class, 'show'])->middleware('can:order_plans.view');
+        Route::middleware('can:order_plans.update')->group(function (): void {
+            Route::patch('orders/{order}/plan', [OrderPlanController::class, 'update']);
+            Route::put('orders/{order}/plan/materials', [OrderPlanController::class, 'materials']);
+            Route::post('orders/{order}/plan/materials/copy', [OrderPlanController::class, 'copy']);
+            Route::post('orders/{order}/plan/batches', [OrderPlanController::class, 'batches']);
+            Route::patch('orders/{order}/plan/batches/{batch}', [OrderPlanController::class, 'batch']);
+        });
         // <make:module routes> new modules register their routes above this line
     });
 });
