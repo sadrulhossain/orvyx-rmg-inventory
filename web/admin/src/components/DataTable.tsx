@@ -5,6 +5,15 @@ export interface Column<Row> {
   header: string
   /** Defaults to the row's value at `key`. */
   render?: (row: Row) => ReactNode
+  /** The API can sort by `key`; the header becomes a button. */
+  sortable?: boolean
+}
+
+/** Header clicks: ascending, descending, off. */
+export function nextSort(current: string, key: string): string {
+  if (current === key) return `-${key}`
+
+  return current === `-${key}` ? '' : key
 }
 
 export function DataTable<Row>({
@@ -15,6 +24,8 @@ export function DataTable<Row>({
   empty = 'Nothing here yet.',
   actions,
   onDropRow,
+  sort = '',
+  onSort,
 }: {
   columns: Column<Row>[]
   rows: Row[]
@@ -25,6 +36,9 @@ export function DataTable<Row>({
   actions?: (row: Row) => ReactNode
   /** Makes rows draggable; called with the dragged row and the row it was dropped on. */
   onDropRow?: (from: Row, to: Row) => void
+  /** `name` or `-name`; sorting happens on the server. */
+  sort?: string
+  onSort?: (sort: string) => void
 }) {
   const [dragging, setDragging] = useState<Row | null>(null)
   const span = columns.length + (actions ? 1 : 0)
@@ -35,8 +49,15 @@ export function DataTable<Row>({
         <thead className="border-b border-line bg-surface-muted text-ink-muted">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className="px-3 py-2 font-semibold">
-                {c.header}
+              <th key={c.key} scope="col" className="px-3 py-2 font-semibold" aria-sort={sort === c.key ? 'ascending' : sort === `-${c.key}` ? 'descending' : undefined}>
+                {c.sortable && onSort ? (
+                  <button type="button" className="inline-flex items-center gap-1 font-semibold hover:text-ink" onClick={() => onSort(nextSort(sort, c.key))}>
+                    {c.header}
+                    <span aria-hidden="true">{sort === c.key ? '↑' : sort === `-${c.key}` ? '↓' : ''}</span>
+                  </button>
+                ) : (
+                  c.header
+                )}
               </th>
             ))}
             {actions && <th scope="col" className="px-3 py-2" />}

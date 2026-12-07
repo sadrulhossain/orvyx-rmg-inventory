@@ -29,7 +29,7 @@ class AuditLogController extends Controller
                 ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', $v))
                 ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<', date('Y-m-d', strtotime($v.' +1 day'))))
                 ->orderByDesc('id')
-                ->paginate(25),
+                ->paginate($filters['per_page'] ?? 25),
         );
     }
 

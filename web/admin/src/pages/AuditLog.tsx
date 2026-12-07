@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api'
+import { PrintDocument, Printable } from '../components/Print'
 import { Modal } from '../components/ConfirmDialog'
 import { DataTable } from '../components/DataTable'
 import { IconButton } from '../components/IconButton'
@@ -140,6 +141,17 @@ export function AuditLogPage() {
       <Modal size="lg" open={open !== null} title={open ? `${open.event}: ${[open.auditable_type, open.auditable].filter(Boolean).join(' ')}` : ''} onClose={() => setOpen(null)}>
         {open && (
           <div className="space-y-3">
+            <Printable>
+              <PrintDocument
+                title={`Audit entry: ${[open.event, open.auditable_type, open.auditable].filter(Boolean).join(' ')}`}
+                fields={[['When', when(open.created_at)], ['By', open.user ?? 'system']]}
+                columns={[{ key: 'name', header: 'Attribute' }, { key: 'before', header: 'Before' }, { key: 'after', header: 'After' }]}
+                rows={diffRows(open).map((r) => ({ name: r.name, before: r.before, after: r.after }))}
+              />
+            </Printable>
+            <div className="flex justify-end">
+              <IconButton showText variant="secondary" icon="printer" label="Print" onClick={() => window.print()} />
+            </div>
             <p className="text-sm text-ink-muted">
               {when(open.created_at)} by {open.user ?? 'system'}
               {open.ip ? ` from ${open.ip}` : ''}

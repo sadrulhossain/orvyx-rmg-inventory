@@ -27,6 +27,9 @@ class AuditRoutes extends Command
         'GET api/v1/me/menus',
         'GET api/v1/me/sessions',
         'DELETE api/v1/me/sessions/{session}',
+        'GET api/v1/me/notifications',
+        'POST api/v1/me/notifications/read-all',
+        'POST api/v1/me/notifications/{notification}/read',
         'POST api/v1/logout',
     ];
 

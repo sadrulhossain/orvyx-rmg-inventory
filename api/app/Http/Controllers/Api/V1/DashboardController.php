@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ class DashboardController extends Controller
      * Dashboard counts
      *
      * Row counts for every module the user may view. Modules the user cannot view are left out.
+     * With `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.
      */
     public function __invoke(Request $request): JsonResponse
     {
@@ -29,6 +31,27 @@ class DashboardController extends Controller
             $counts['roles'] = Role::query()->where('guard_name', 'api')->count();
         }
 
-        return response()->json(['data' => $counts]);
+        $series = $user->can('audit.view') ? ['changes_by_day' => $this->changesByDay()] : [];
+
+        return response()->json(['data' => $counts, 'series' => (object) $series]);
+    }
+
+    /** @return list<array{date: string, count: int}> oldest first, days without entries included */
+    private function changesByDay(): array
+    {
+        // Days are business days (Asia/Dhaka); timestamps are stored in UTC.
+        $zone = (string) config('inventory.timezone');
+        $from = now($zone)->subDays(13)->startOfDay();
+        $totals = AuditLog::query()->toBase()
+            ->where('created_at', '>=', $from->copy()->utc())
+            ->selectRaw("(created_at at time zone 'UTC' at time zone ?)::date as day, count(*) as total", [$zone])
+            ->groupByRaw('1')
+            ->pluck('total', 'day');
+
+        return array_map(function (int $i) use ($from, $totals): array {
+            $date = $from->copy()->addDays($i)->toDateString();
+
+            return ['date' => $date, 'count' => (int) ($totals[$date] ?? 0)];
+        }, range(0, 13));
     }
 }

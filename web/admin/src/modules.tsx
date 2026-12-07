@@ -19,6 +19,11 @@ export const modules: CrudConfig[] = [
     title: 'Users',
     noun: 'User',
     endpoint: '/v1/users',
+    search: true,
+    filters: [{ name: 'status', label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }] }],
+    csv: { export: true, import: ['name', 'email', 'password'] },
+    attachments: 'user',
+    labels: (r) => ({ code: `USER:${r.id}`, title: String(r.name), lines: [String(r.email)] }),
     rowLabel: (r) => String(r.email),
     // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
     rowCanEdit: (r) => !r.is_superadmin,
@@ -51,8 +56,8 @@ export const modules: CrudConfig[] = [
       },
     ],
     columns: [
-      { key: 'name', header: 'Name' },
-      { key: 'email', header: 'Email' },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'email', header: 'Email', sortable: true },
       { key: 'status', header: 'Status', render: (r) => (r.is_superadmin ? 'superadmin' : String(r.status)) },
       { key: 'roles', header: 'Roles', render: (r) => (Array.isArray(r.roles) ? r.roles.join(', ') : '') },
     ],
@@ -101,6 +106,28 @@ export const modules: CrudConfig[] = [
       { name: 'title', label: 'Title', required: true },
       { name: 'icon', label: 'Icon', type: 'icon', hint: 'Shown beside the menu entry in the sidebar.' },
       { name: 'active', label: 'Visible in the sidebar', type: 'checkbox', initial: true, hint: 'Hiding an entry hides its children too; the pages stay protected by permissions.' },
+    ],
+  },
+  {
+    // Which notifications exist is decided by the code; wording and channels are edited here.
+    key: 'notification_templates',
+    path: '/notification-templates',
+    title: 'Notification templates',
+    noun: 'Template',
+    endpoint: '/v1/notification-templates',
+    canCreate: false,
+    canDelete: false,
+    rowLabel: (r) => String(r.key),
+    columns: [
+      { key: 'key', header: 'Key' },
+      { key: 'subject', header: 'Subject' },
+      { key: 'channels', header: 'Sent as', render: (r) => [r.in_app && 'in-app', r.email && 'email'].filter(Boolean).join(', ') || 'off' },
+    ],
+    fields: [
+      { name: 'subject', label: 'Subject', required: true },
+      { name: 'body', label: 'Message', type: 'textarea', required: true, hint: 'Words in braces, such as {name}, are filled in when it is sent.' },
+      { name: 'in_app', label: 'Show in the app', type: 'checkbox' },
+      { name: 'email', label: 'Send by email', type: 'checkbox' },
     ],
   },
 ]
