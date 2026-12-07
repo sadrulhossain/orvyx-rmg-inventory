@@ -5,6 +5,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | Done | # | Phase | Days | Branch |
 |------|---|-------|------|--------|
 | [x] | RI0 | Project base, trim, config catalogs, default roles | 2 | `feature/phase-ri0-fork-rename-trim-config-catalogs` |
+| [x] | RI0b | Shared services: attachments, CSV, notifications, table filters, activity feed, charts, printing | 5 | `feature/phase-ri0b-platform-services` |
 | [ ] | RI1 | Master data and CSV import | 3.5 | `feature/phase-ri1-master-data-csv-import` |
 | [ ] | RI2 | Orders, styles, bills of materials, order plan, batches | 5 | `feature/phase-ri2-orders-styles-order-plan` |
 | [ ] | RI3 | Purchasing and receiving | 6 | `feature/phase-ri3-purchasing-receiving` |
@@ -12,5 +13,4 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [ ] | RI5 | Payments register | 3 | `feature/phase-ri5-payments-register` |
 | [ ] | RI6 | Reports, labels, station PINs, hardening, demo data, docs | 3 | `feature/phase-ri6-reports-pins-hardening` |
 
-Before RI1: attachments, CSV tools, notifications, charts, printing and table sorting and filtering (PLAN.md, "Not in the application yet"; about 5 days).
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

@@ -36,6 +36,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 ## Notes
 
 - JS dependencies are pinned exactly in each package.json or in the catalog of pnpm-workspace.yaml. TypeScript stays on 5.x because openapi-typescript requires it.
+- web/admin pins qrcode-generator 2.0.4 (QR labels; MIT, no dependencies), added 2026-12-07.
 - web/admin also pins react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2 and @playwright/test 1.65.0. Browser tests use `mcr.microsoft.com/playwright:v1.65.0-noble`.
 - Laravel's default dev dependencies (tinker, pail, pao, collision, mockery, faker, phpunit through Pest) are not pinned.
 - phpseclib is forced to 4.0.3 (DECISIONS.md 007).

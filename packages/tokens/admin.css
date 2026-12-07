@@ -25,6 +25,9 @@
   --tint-100: #d9eeea;
   --tint-200: #bfe0da;
 
+  /* Single-series chart mark: validated for contrast and chroma against the surface. */
+  --chart: #0d9488;
+
   --success: #166534;
   --warning: #92400e;
   --danger: #b91c1c;
@@ -58,6 +61,8 @@
   --tint-50: #162a28;
   --tint-100: #1a3330;
   --tint-200: #1e3d39;
+
+  --chart: #2aa89b;
 
   --success: #4ade80;
   --warning: #fbbf24;
@@ -97,6 +102,7 @@
   --color-primary-800: #134e4a;
   --color-primary-900: #0d3b37;
 
+  --color-chart: var(--chart);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

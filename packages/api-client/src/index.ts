@@ -63,6 +63,8 @@ export class ApiError extends Error {
     message: string,
     /** Field => messages for 422 validation errors. */
     readonly details?: Record<string, string[]>,
+    /** The whole response body, for answers that report more than an error (CSV import). */
+    readonly body?: unknown,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -115,7 +117,7 @@ export function createClient(options: ClientOptions) {
 
     if (!response.ok) {
       const error = (payload as { error?: { code?: string; message?: string; details?: Record<string, string[]> } } | undefined)?.error
-      throw new ApiError(response.status, error?.code ?? 'http_error', error?.message ?? response.statusText, error?.details)
+      throw new ApiError(response.status, error?.code ?? 'http_error', error?.message ?? response.statusText, error?.details, payload)
     }
 
     return payload

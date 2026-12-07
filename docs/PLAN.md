@@ -61,6 +61,6 @@ Covers what a garment factory's store and purchasing office does, from order req
 | Payments | payments, payment_allocations | invoice status is calculated |
 | System | users, roles, permissions, menus, settings, audit_logs, station_pins | |
 
-## Not in the application yet
+## Shared services
 
-File attachments (tech packs, invoices, inspection reports, payment proofs; only image upload exists), CSV import and export, in-app and email notifications, charts, printing and QR lot labels, and server-side table sorting, filtering and search. About 5 days of shared work, needed before RI1.
+File attachments, CSV import and export, in-app and email notifications, charts, printing with QR labels, and server-side table sorting, filtering and search are in place (how to use each: PATTERNS.md). Attachments are enabled for users only; each module enables its own records as it is built (tech packs, invoices, inspection reports, payment proofs).

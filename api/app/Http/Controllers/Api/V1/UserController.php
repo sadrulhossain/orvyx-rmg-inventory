@@ -9,6 +9,10 @@ use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\ListQuery;
+use App\Support\Notify;
+use App\Support\UserList;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -18,13 +22,16 @@ class UserController extends Controller
     /**
      * List users
      *
-     * Paginated, 15 per page, oldest first.
+     * Paginated, 15 per page, oldest first. `search` matches name and email; `sort` takes `name`, `email` or
+     * `created_at` (prefix `-` for descending); `status` is `active` or `suspended`.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', User::class);
 
-        return UserResource::collection(User::query()->with('roles')->orderBy('id')->paginate(15));
+        return UserResource::collection(
+            UserList::query($request)->with('roles')->paginate(ListQuery::perPage($request))->withQueryString(),
+        );
     }
 
     /** Show a user */
@@ -64,6 +71,10 @@ class UserController extends Controller
 
         if (isset($fields['password'])) {
             $user->revokeSessions();
+
+            if ($user->isNot($request->user())) {
+                Notify::send([$user], 'account.password_changed', ['name' => $user->name]);
+            }
         }
 
         if (array_key_exists('roles', $data)) {

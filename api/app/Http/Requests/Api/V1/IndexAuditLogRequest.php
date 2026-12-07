@@ -21,6 +21,7 @@ class IndexAuditLogRequest extends FormRequest
             'user_id' => ['sometimes', 'integer'],
             'from' => ['sometimes', 'date'],
             'to' => ['sometimes', 'date'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
     }
 }
