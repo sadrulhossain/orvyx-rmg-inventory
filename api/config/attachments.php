@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\BuyerInvoice;
 use App\Models\Delivery;
 use App\Models\Invoice;
 use App\Models\Lot;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PurchaseOrder;
 use App\Models\Style;
 use App\Models\Supplier;
@@ -26,6 +28,7 @@ return [
     'types' => [
         'user' => User::class, 'supplier' => Supplier::class, 'style' => Style::class, 'order' => Order::class,
         'purchase_order' => PurchaseOrder::class, 'delivery' => Delivery::class, 'invoice' => Invoice::class, 'lot' => Lot::class,
+        'payment' => Payment::class, 'buyer_invoice' => BuyerInvoice::class,
     ],
 
     'extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'csv', 'txt', 'docx', 'xlsx'],

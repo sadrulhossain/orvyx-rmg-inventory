@@ -39,6 +39,9 @@ class DatabaseSeeder extends Seeder
             IssueModuleSeeder::class,
             StoreReceiptModuleSeeder::class,
             AdjustmentModuleSeeder::class,
+            PaymentModuleSeeder::class,
+            BuyerInvoiceModuleSeeder::class,
+            PaymentMethodModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,
             OauthClientSeeder::class,

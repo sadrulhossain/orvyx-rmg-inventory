@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\InvoiceResource;
 use App\Models\Invoice;
 use App\Support\ListQuery;
+use App\Support\Payments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,7 +20,7 @@ class InvoiceController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Invoice::class);
-        $query = ListQuery::apply(Invoice::query()->with(['supplier', 'deliveries']), $request, search: ['number'], sortable: ['id', 'number', 'invoice_date', 'amount'], filters: [
+        $query = ListQuery::apply(Payments::withPaid(Invoice::query())->with(['supplier', 'deliveries']), $request, search: ['number'], sortable: ['id', 'number', 'invoice_date', 'due_date', 'amount'], filters: [
             'supplier_id' => fn (Builder $q, string $value) => $q->where('supplier_id', (int) $value),
         ], default: '-id');
 
@@ -31,7 +32,7 @@ class InvoiceController extends Controller
     {
         Gate::authorize('view', $invoice);
 
-        return new InvoiceResource($invoice->load(['supplier', 'deliveries']));
+        return $this->resource($invoice);
     }
 
     /** Record an invoice. `amount` is integer paisa. */
@@ -41,7 +42,7 @@ class InvoiceController extends Controller
         $data = $request->validate($this->rules());
         $this->assertNewNumber((int) $data['supplier_id'], $data['number']);
 
-        return new InvoiceResource(Invoice::query()->create($data)->load(['supplier', 'deliveries']));
+        return $this->resource(Invoice::query()->create($data));
     }
 
     /** Update an invoice */
@@ -55,9 +56,19 @@ class InvoiceController extends Controller
         }
 
         $this->assertNewNumber((int) ($data['supplier_id'] ?? $invoice->supplier_id), $data['number'] ?? $invoice->number, $invoice->id);
+        $allocated = Payments::committed($invoice);
+
+        if ($allocated !== 0 && isset($data['supplier_id']) && (int) $data['supplier_id'] !== (int) $invoice->supplier_id) {
+            throw ValidationException::withMessages(['supplier_id' => 'Payments are allocated to this invoice, so its supplier cannot change.']);
+        }
+
+        if (isset($data['amount']) && (int) $data['amount'] < $allocated) {
+            throw ValidationException::withMessages(['amount' => 'This is less than what is already allocated to the invoice.']);
+        }
+
         $invoice->update($data);
 
-        return new InvoiceResource($invoice->load(['supplier', 'deliveries']));
+        return $this->resource($invoice);
     }
 
     /** Delete an invoice with no check-ins */
@@ -69,6 +80,14 @@ class InvoiceController extends Controller
         return response()->noContent();
     }
 
+    private function resource(Invoice $invoice): InvoiceResource
+    {
+        $fresh = Payments::withPaid(Invoice::query())->with(['supplier', 'deliveries'])->findOrFail($invoice->id);
+        $fresh->wasRecentlyCreated = $invoice->wasRecentlyCreated; // keeps the 201
+
+        return new InvoiceResource($fresh);
+    }
+
     /** @return array<string, list<mixed>> */
     private function rules(): array
     {
@@ -77,6 +96,7 @@ class InvoiceController extends Controller
             'number' => ['required', 'string', 'max:60'],
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'amount' => ['required', 'integer', 'between:0,100000000000000'],
+            'due_date' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 

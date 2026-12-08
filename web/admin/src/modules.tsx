@@ -4,6 +4,7 @@ import { masterData } from './masterData'
 import { merchandising } from './merch/configs'
 import { purchasing } from './purchasing/configs'
 import { store } from './store/configs'
+import { accounts } from './accounts/configs'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -20,6 +21,7 @@ export const modules: CrudConfig[] = [
   ...merchandising,
   ...purchasing,
   ...store,
+  ...accounts,
   ...masterData,
   {
     key: 'users',

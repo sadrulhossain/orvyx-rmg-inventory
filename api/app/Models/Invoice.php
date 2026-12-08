@@ -13,8 +13,9 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon $invoice_date
+ * @property Carbon|null $due_date
  */
-#[Fillable(['supplier_id', 'number', 'invoice_date', 'amount'])]
+#[Fillable(['supplier_id', 'number', 'invoice_date', 'due_date', 'amount'])]
 class Invoice extends Model implements Attachable
 {
     use Auditable;
@@ -23,7 +24,7 @@ class Invoice extends Model implements Attachable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['invoice_date' => 'date', 'amount' => 'integer'];
+        return ['invoice_date' => 'date', 'due_date' => 'date', 'amount' => 'integer'];
     }
 
     /** @return BelongsTo<Supplier, $this> */

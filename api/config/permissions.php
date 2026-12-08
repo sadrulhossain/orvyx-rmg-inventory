@@ -187,6 +187,25 @@ return [
             'create' => 'Record adjustments and damage',
             'approve' => 'Approve or reject adjustments',
         ],
+        'payments' => [
+            'view' => 'View payments and receipts',
+            'create' => 'Record payments, add proof and allocate advances',
+            'approve' => 'Approve, reject and reverse payments',
+            'reports' => 'View ageing and statements',
+            'alerts' => 'Be told about overdue invoices',
+        ],
+        'buyer_invoices' => [
+            'view' => 'View buyer invoices',
+            'create' => 'Record buyer invoices',
+            'update' => 'Edit buyer invoices',
+            'delete' => 'Delete buyer invoices',
+        ],
+        'payment_methods' => [
+            'view' => 'View payment methods',
+            'create' => 'Add payment methods',
+            'update' => 'Edit payment methods',
+            'delete' => 'Delete payment methods',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -220,6 +239,7 @@ return [
             'order_plans.view', 'order_plans.update',
             'locations.view', 'locations.create', 'locations.update', 'locations.delete', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.delete', 'requisitions.approve', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.delete', 'purchase_orders.approve', 'deliveries.view', 'deliveries.create', 'deliveries.update', 'deliveries.delete', 'deliveries.approve', 'invoices.view', 'invoices.create', 'invoices.update', 'invoices.delete', 'lots.view', 'lots.update', 'lots.inspect', 'lots.return',
             'stock.view', 'stock.value', 'stock.alerts', 'stock.transfer', 'stock.import', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issues.view', 'issues.create', 'issues.return', 'store_receipts.view', 'store_receipts.create', 'adjustments.view', 'adjustments.create', 'adjustments.approve',
+            'payments.view', 'payments.create', 'payments.approve', 'payments.reports', 'payments.alerts', 'buyer_invoices.view', 'buyer_invoices.create', 'buyer_invoices.update', 'buyer_invoices.delete', 'payment_methods.view', 'payment_methods.create', 'payment_methods.update', 'payment_methods.delete',
         ],
         'general_manager' => [
             'dashboard.view',
@@ -227,6 +247,7 @@ return [
             'styles.view', 'orders.view', 'order_plans.view',
             'locations.view', 'requisitions.view', 'purchase_orders.view', 'deliveries.view', 'invoices.view', 'lots.view', 'requisitions.approve', 'purchase_orders.approve',
             'stock.view', 'stock.value', 'issue_requests.view', 'issues.view', 'store_receipts.view', 'adjustments.view', 'adjustments.approve',
+            'payments.view', 'payments.approve', 'payments.reports', 'buyer_invoices.view', 'payment_methods.view',
         ],
         'merchandiser' => [
             'dashboard.view',
@@ -264,6 +285,7 @@ return [
             'orders.view',
             'purchase_orders.view', 'deliveries.view', 'invoices.view', 'invoices.create', 'invoices.update', 'invoices.delete',
             'stock.view', 'stock.value',
+            'payments.view', 'payments.create', 'payments.reports', 'payments.alerts', 'buyer_invoices.view', 'buyer_invoices.create', 'buyer_invoices.update', 'buyer_invoices.delete', 'payment_methods.view', 'payment_methods.create', 'payment_methods.update',
         ],
         'viewer' => ['dashboard.view'],
     ],

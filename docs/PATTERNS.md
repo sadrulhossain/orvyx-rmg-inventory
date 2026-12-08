@@ -116,3 +116,8 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Every issue has an approved request** and is made once; an issue to a section names its order.
 - **What may not be issued** is decided only by `Store::refusal()`: certification (divisions in `inventory.certified_divisions`), blocked inspection results, another buyer's free-issue goods.
 - **A permission-gated CSV import** that is not "create" sets `csv.importPermission` on the module config.
+
+## Payments (RI5)
+- **Payment rules** live in `App\Support\Payments`: only approved payments count, approved ones are corrected by a reversal, never edited or deleted.
+- **Invoice paid, balance and status** are calculated (`Payments::withPaid()`, `Payments::status()`), never stored.
+- **Scheduled work** is declared in `routes/console.php` with the factory's timezone; the php-scheduler service runs it.

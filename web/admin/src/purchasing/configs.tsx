@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/store'
 import { CrudPage, type CrudConfig, type CrudField, type Row } from '../components/CrudPage'
 import { Icon } from '../components/Icon'
+import { INVOICE_STATUSES } from '../accounts/data'
 import { today, type Option } from '../merch/data'
 import { DELIVERY_STATUSES, DIVISIONS, fromPaisa, INSPECTION_RESULTS, labelOf, money, OWNERSHIP, PO_STATUSES, qty, REQUISITION_STATUSES, toPaisa } from './data'
 
@@ -109,12 +110,16 @@ export const purchasing: CrudConfig[] = [
       { key: 'supplier', header: 'Supplier' },
       { key: 'invoice_date', header: 'Date', sortable: true },
       { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount) },
+      { key: 'due_date', header: 'Due', sortable: true },
+      { key: 'balance', header: 'To be paid', render: (r) => money(r.balance) },
+      { key: 'status', header: 'Payment', render: (r) => labelOf(INVOICE_STATUSES, r.status) },
       { key: 'deliveries', header: 'Check-ins' },
     ],
     fields: [
       pick('supplier_id', 'Supplier', 'suppliers'),
       { name: 'number', label: 'Invoice number', required: true },
       { name: 'invoice_date', label: 'Invoice date', type: 'date', required: true, initial: today() },
+      { name: 'due_date', label: 'Due date', type: 'date' },
       { name: 'amount', label: 'Amount (৳)', required: true },
     ],
     toForm: (r) => ({ ...r, amount: fromPaisa(r.amount) }),
