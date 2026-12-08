@@ -68,6 +68,7 @@ keeps PostgreSQL private and restarts everything on failure. Steps: [docs/DEPLOY
 
 | File | Read it for |
 |------|-------------|
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | how the store uses it, shared computers, demo data |
 | [docs/PLAN.md](docs/PLAN.md) | scope, design, roles, data model |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | VPS setup, TLS, first deploy, backups, restore |
 | [docs/UPGRADE.md](docs/UPGRADE.md) | updating a running site, rollback |

@@ -9,6 +9,7 @@ import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastHost } from '../components/Toast'
 import { useFavicon } from '../lib/branding'
 import { useMenus } from '../lib/menus'
+import { StationBar } from '../station/StationBar'
 import type { MenuItem } from '../types'
 
 const navLink = 'flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-sidebar-text transition-colors hover:bg-white/30 dark:hover:bg-white/10'
@@ -243,6 +244,7 @@ export function AppShell() {
             <UserMenu />
           </div>
         </header>
+        <StationBar />
         <main className="min-w-0 flex-1 p-3 sm:p-6">
           <Outlet />
         </main>

@@ -19,6 +19,8 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
+            'is_station' => ['sometimes', 'boolean'],
+            'pin' => ['sometimes', 'nullable', 'string', 'regex:/^\d{4,6}$/'],
             ...AssignableRoles::rules($this->user()),
         ];
     }

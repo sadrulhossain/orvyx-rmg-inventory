@@ -121,3 +121,8 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Payment rules** live in `App\Support\Payments`: only approved payments count, approved ones are corrected by a reversal, never edited or deleted.
 - **Invoice paid, balance and status** are calculated (`Payments::withPaid()`, `Payments::status()`), never stored.
 - **Scheduled work** is declared in `routes/console.php` with the factory's timezone; the php-scheduler service runs it.
+
+## Reports and shared computers (RI6)
+- **Who recorded an entry** is `Station::actorId()`, never `Auth::id()`, in any "…_by" column of a store document.
+- **A new store entry route** that a shared computer may use is added to `inventory.station.writes`.
+- **Reports** are queries on the ledger in `App\Support\Reports`; nothing is stored.

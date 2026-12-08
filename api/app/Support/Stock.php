@@ -6,7 +6,6 @@ use App\Models\Lot;
 use App\Models\StockEntry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 
@@ -34,7 +33,7 @@ final class Stock
             'entry_date' => $date,
             'source_type' => class_basename($source),
             'source_id' => $source->getKey(),
-            'created_by' => Auth::id(),
+            'created_by' => Station::actorId(),
         ]);
     }
 

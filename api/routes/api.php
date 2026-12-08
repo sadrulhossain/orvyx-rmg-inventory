@@ -35,13 +35,16 @@ use App\Http\Controllers\Api\V1\PartyAccountController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PinController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RequisitionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\SizeController;
+use App\Http\Controllers\Api\V1\StationController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\StoreReceiptController;
 use App\Http\Controllers\Api\V1\StyleController;
@@ -55,6 +58,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
+use App\Http\Middleware\EnsureStationBatch;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -66,7 +70,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Authenticated routes. Module routes add ->middleware('can:<permission>').
-    Route::middleware(['auth:api', EnsureUserIsActive::class, 'throttle:api'])->group(function (): void {
+    Route::middleware(['auth:api', EnsureUserIsActive::class, EnsureStationBatch::class, 'throttle:api'])->group(function (): void {
         Route::get('me', MeController::class);
         Route::get('me/menus', MeMenusController::class);
         Route::patch('me', [ProfileController::class, 'update']);
@@ -194,6 +198,14 @@ Route::prefix('v1')->group(function (): void {
             Route::get('ageing', [PartyAccountController::class, 'ageing']);
             Route::get('statements/{direction}/{party}', [PartyAccountController::class, 'statement'])->whereNumber('party');
             Route::get('statements/{direction}/{party}/export', [PartyAccountController::class, 'export'])->whereNumber('party');
+        });
+        Route::get('station/staff', [StationController::class, 'staff']);
+        Route::post('station/batches', [StationController::class, 'open'])->middleware('throttle:pin');
+        Route::delete('station/batches', [StationController::class, 'close']);
+        Route::delete('users/{user}/pin', [PinController::class, 'destroy']);
+        Route::middleware('can:reports.view')->group(function (): void {
+            Route::get('reports/{report}', [ReportController::class, 'show']);
+            Route::get('reports/{report}/export', [ReportController::class, 'export']);
         });
         // <make:module routes> new modules register their routes above this line
     });

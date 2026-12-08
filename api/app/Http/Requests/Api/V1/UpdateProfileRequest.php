@@ -12,7 +12,7 @@ class UpdateProfileRequest extends FormRequest
     }
 
     /**
-     * Changing the password needs the current one. Email is not editable here.
+     * Changing the password or the store PIN needs the current password. Email is not editable here.
      *
      * @return array<string, mixed>
      */
@@ -20,7 +20,8 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'current_password' => ['required_with:password', 'string', 'current_password:api'],
+            'current_password' => ['required_with:password,pin', 'string', 'current_password:api'],
+            'pin' => ['sometimes', 'string', 'regex:/^\d{4,6}$/'],
             'password' => ['sometimes', 'string', 'min:12', 'max:255', 'confirmed', 'different:current_password'],
         ];
     }

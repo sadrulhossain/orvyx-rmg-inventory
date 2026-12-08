@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
@@ -18,7 +19,7 @@ use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'is_station'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements Attachable, OAuthenticatable
 {
@@ -39,7 +40,14 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
             'password' => 'hashed',
+            'is_station' => 'boolean',
         ];
+    }
+
+    /** @return HasOne<StationPin, $this> */
+    public function stationPin(): HasOne
+    {
+        return $this->hasOne(StationPin::class);
     }
 
     public function isSuspended(): bool

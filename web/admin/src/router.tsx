@@ -16,6 +16,7 @@ import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
+import { ReportsPage } from './pages/Reports'
 import { CheckInPage } from './purchasing/CheckInPage'
 import { DeliveriesPage } from './purchasing/configs'
 import { DeliveryPage } from './purchasing/DeliveryPage'
@@ -47,6 +48,7 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['payments/:id', 'payments.view', PaymentPage],
   ['ageing', 'payments.reports', AgeingPage],
   ['statements/:direction/:id', 'payments.reports', StatementPage],
+  ['reports', 'reports.view', ReportsPage],
 ]
 
 export const router = createBrowserRouter([

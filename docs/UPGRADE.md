@@ -19,6 +19,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --w
 
 What happens: the images are rebuilt, the php container runs `migrate --force` before it reports healthy, nginx rebuilds the admin.
 
+Overdue-invoice alerts are sent by the php-scheduler service; no extra setup is needed.
+
 Then sync permissions and run what the changelog asks for, typically new seeders (they never overwrite what the client changed):
 
 ```sh
