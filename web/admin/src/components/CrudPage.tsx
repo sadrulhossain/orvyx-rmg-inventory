@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
+import { showError } from '../merch/data'
 import { useAuth } from '../auth/store'
 import { blank, fieldErrors, payload } from '../lib/crud'
 import { moveId } from '../lib/reorder'
@@ -308,8 +309,11 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
       onDone()
     },
     onError: (error) => {
-      setErrors(fieldErrors(error))
-      toast.error(error instanceof ApiError && error.status === 422 ? 'Please fix the highlighted fields' : `Could not save the ${config.noun.toLowerCase()}`)
+      const found = fieldErrors(error)
+      setErrors(found)
+      // A refusal that belongs to no field on this form (such as a missing store PIN) is shown as it is.
+      if (config.fields?.some((f) => found[f.name])) toast.error('Please fix the highlighted fields')
+      else showError(error, `Could not save the ${config.noun.toLowerCase()}`)
     },
   })
 

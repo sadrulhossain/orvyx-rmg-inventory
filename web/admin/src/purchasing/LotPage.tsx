@@ -200,7 +200,7 @@ export function LotPage() {
             )}
           </ActionForm>
         )}
-        {can('lots.return') && lot.balances.length > 0 && (
+        {can('lots.return') && lot.supplier && lot.balances.length > 0 && (
           <ActionForm title="Return to supplier" submit="Return goods" start={{ returned_date: today(), location_id: String(lot.balances[0]!.location_id) }} onSubmit={(body) => run(() => api.request('POST', `/v1/lots/${lot.id}/returns`, { body }), 'Returned')}>
             {(field) => (
               <>

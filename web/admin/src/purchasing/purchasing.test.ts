@@ -9,6 +9,8 @@ describe('money and quantities', () => {
     expect(toPaisa('1.234')).toBe('1.234')
     expect(fromPaisa(125005)).toBe('1250.05')
     expect(money(123456789)).toBe('৳1,234,567.89')
+    expect(money(-100000)).toBe('-৳1,000.00')
+    expect(money(-5)).toBe('-৳0.05')
   })
 
   it('drops trailing zeros only after the point', () => {

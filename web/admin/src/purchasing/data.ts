@@ -23,11 +23,16 @@ export function toPaisa(taka: unknown): number | string {
 export function fromPaisa(paisa: unknown): string {
   const n = Number(paisa ?? 0)
 
-  return `${Math.trunc(n / 100)}.${String(Math.abs(n % 100)).padStart(2, '0')}`
+  return `${n < 0 ? '-' : ''}${Math.trunc(Math.abs(n) / 100)}.${String(Math.abs(n % 100)).padStart(2, '0')}`
 }
 
 /** For reading: "৳1,250.50". */
-export const money = (paisa: unknown) => `৳${fromPaisa(paisa).replace(/\B(?=(\d{3})+(?=\.))/g, ',')}`
+export const money = (paisa: unknown) => {
+  const taka = fromPaisa(paisa).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
+
+  // The minus goes first: after the ৳ it is nearly invisible.
+  return taka.startsWith('-') ? `-৳${taka.slice(1)}` : `৳${taka}`
+}
 
 /** "100.0000" -> "100", "0.5000" -> "0.5": the API's exact decimals without trailing zeros. */
 export const qty = (value: unknown) => String(value ?? '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')

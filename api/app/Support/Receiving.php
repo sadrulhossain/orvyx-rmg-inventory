@@ -100,6 +100,10 @@ final class Receiving
         return DB::transaction(function () use ($lot, $data): SupplierReturn {
             $lot = Lot::query()->lockForUpdate()->findOrFail($lot->id);
 
+            if ($lot->supplier_id === null) {
+                throw ValidationException::withMessages(['quantity' => 'This lot did not come from a supplier.']);
+            }
+
             if (! Stock::holds($lot, (int) $data['location_id'], $data['quantity'])) {
                 throw ValidationException::withMessages(['quantity' => 'The lot does not hold that much at this location.']);
             }
