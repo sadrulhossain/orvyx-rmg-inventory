@@ -147,6 +147,11 @@ return [
             'issued' => [],
             'cancelled' => [],
         ],
+        'payment' => [
+            'submitted' => ['approved', 'rejected'],
+            'approved' => [],
+            'rejected' => [],
+        ],
         'adjustment' => [
             'submitted' => ['approved', 'rejected'],
             'approved' => [],

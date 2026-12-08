@@ -55,6 +55,20 @@ return [
         'email' => true,
     ],
 
+    'payment.submitted' => [
+        'subject' => 'Payment {number} is waiting for approval',
+        'body' => 'Payment {number} counts only after you approve it.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'invoice.overdue' => [
+        'subject' => 'Invoice {number} is overdue',
+        'body' => 'Invoice {number} was due on {date} and is not fully paid.',
+        'in_app' => true,
+        'email' => true,
+    ],
+
     'delivery.pending' => [
         'subject' => 'Check-in {number} is waiting for approval',
         'body' => 'Goods were checked in as {number}. Approve it to add them to stock.',

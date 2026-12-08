@@ -1,4 +1,9 @@
 import type { ComponentType } from 'react'
+import { AgeingPage } from './accounts/AgeingPage'
+import { PaymentsPage } from './accounts/configs'
+import { NewPaymentPage } from './accounts/NewPaymentPage'
+import { PaymentPage } from './accounts/PaymentPage'
+import { StatementPage } from './accounts/StatementPage'
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
 import { CrudPage, type CrudConfig } from './components/CrudPage'
@@ -24,7 +29,7 @@ import { IssuePage } from './store/IssuePage'
 import { IssueRequestPage } from './store/IssueRequestPage'
 
 /** Modules that need more than the plain page; everything else renders CrudPage directly. */
-const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage, stock: StockPage }
+const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage, stock: StockPage, payments: PaymentsPage }
 
 /** Records that are more than a form have their own page. */
 const records: [path: string, permission: string, Page: ComponentType][] = [
@@ -38,6 +43,10 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['stock-ledger', 'stock.view', LedgerPage],
   ['issue-requests/:id', 'issue_requests.view', IssueRequestPage],
   ['issues/:id', 'issues.view', IssuePage],
+  ['payments/new', 'payments.create', NewPaymentPage],
+  ['payments/:id', 'payments.view', PaymentPage],
+  ['ageing', 'payments.reports', AgeingPage],
+  ['statements/:direction/:id', 'payments.reports', StatementPage],
 ]
 
 export const router = createBrowserRouter([

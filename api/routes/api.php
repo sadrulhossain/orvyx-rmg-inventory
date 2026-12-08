@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\BuyerCsvController;
+use App\Http\Controllers\Api\V1\BuyerInvoiceController;
 use App\Http\Controllers\Api\V1\CertificationController;
 use App\Http\Controllers\Api\V1\ColourController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -30,6 +31,9 @@ use App\Http\Controllers\Api\V1\OpeningStockController;
 use App\Http\Controllers\Api\V1\OrderBreakdownController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderPlanController;
+use App\Http\Controllers\Api\V1\PartyAccountController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
@@ -178,6 +182,19 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('adjustments', AdjustmentController::class)->only(['index', 'store']);
         Route::patch('adjustments/{adjustment}/status', [AdjustmentController::class, 'status']);
         Route::apiResource('store-receipts', StoreReceiptController::class)->only(['index', 'store'])->parameters(['store-receipts' => 'storeReceipt']);
+        Route::get('payment-methods/options', [PaymentMethodController::class, 'options']);
+        Route::apiResource('payment-methods', PaymentMethodController::class)->except('show')->parameters(['payment-methods' => 'paymentMethod']);
+        Route::apiResource('buyer-invoices', BuyerInvoiceController::class)->parameters(['buyer-invoices' => 'buyerInvoice']);
+        Route::get('payments/open-invoices', [PaymentController::class, 'openInvoices']);
+        Route::apiResource('payments', PaymentController::class)->only(['index', 'show', 'store']);
+        Route::post('payments/{payment}/allocations', [PaymentController::class, 'allocate']);
+        Route::patch('payments/{payment}/status', [PaymentController::class, 'status']);
+        Route::post('payments/{payment}/reversal', [PaymentController::class, 'reverse']);
+        Route::middleware('can:payments.reports')->group(function (): void {
+            Route::get('ageing', [PartyAccountController::class, 'ageing']);
+            Route::get('statements/{direction}/{party}', [PartyAccountController::class, 'statement'])->whereNumber('party');
+            Route::get('statements/{direction}/{party}/export', [PartyAccountController::class, 'export'])->whereNumber('party');
+        });
         // <make:module routes> new modules register their routes above this line
     });
 });
