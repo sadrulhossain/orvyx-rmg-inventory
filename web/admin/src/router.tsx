@@ -19,9 +19,12 @@ import { PurchaseOrderPage } from './purchasing/PurchaseOrderPage'
 import { RequisitionPage } from './purchasing/RequisitionPage'
 import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
+import { LedgerPage, StockPage } from './store/configs'
+import { IssuePage } from './store/IssuePage'
+import { IssueRequestPage } from './store/IssueRequestPage'
 
 /** Modules that need more than the plain page; everything else renders CrudPage directly. */
-const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage }
+const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage, stock: StockPage }
 
 /** Records that are more than a form have their own page. */
 const records: [path: string, permission: string, Page: ComponentType][] = [
@@ -32,6 +35,9 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['deliveries/new', 'deliveries.create', CheckInPage],
   ['deliveries/:id', 'deliveries.view', DeliveryPage],
   ['lots/:id', 'lots.view', LotPage],
+  ['stock-ledger', 'stock.view', LedgerPage],
+  ['issue-requests/:id', 'issue_requests.view', IssueRequestPage],
+  ['issues/:id', 'issues.view', IssuePage],
 ]
 
 export const router = createBrowserRouter([

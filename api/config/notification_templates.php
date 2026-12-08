@@ -34,6 +34,27 @@ return [
         'email' => false,
     ],
 
+    'issue_request.submitted' => [
+        'subject' => 'Issue request {number} is waiting for approval',
+        'body' => 'Issue request {number} was submitted and is waiting for your approval.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'adjustment.submitted' => [
+        'subject' => 'Stock adjustment {number} is waiting for approval',
+        'body' => 'Adjustment {number} changes stock only after you approve it.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'stock.low' => [
+        'subject' => '{material} is below its reorder level',
+        'body' => '{material} is down to {quantity}; its reorder level is {level}.',
+        'in_app' => true,
+        'email' => true,
+    ],
+
     'delivery.pending' => [
         'subject' => 'Check-in {number} is waiting for approval',
         'body' => 'Goods were checked in as {number}. Approve it to add them to stock.',

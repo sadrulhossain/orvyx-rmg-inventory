@@ -9,7 +9,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RI1 | Master data and CSV import | 3.5 | `feature/phase-ri1-master-data-csv-import` |
 | [x] | RI2 | Orders, styles, bills of materials, order plan, batches | 5 | `feature/phase-ri2-orders-styles-order-plan` |
 | [x] | RI3 | Purchasing and receiving | 6 | `feature/phase-ri3-purchasing-receiving` |
-| [ ] | RI4 | Stock ledger, store, issues, finished goods and scrap, opening stock CSV | 7 | `feature/phase-ri4-stock-ledger-store-issues` |
+| [x] | RI4 | Stock ledger, store, issues, finished goods and scrap, opening stock CSV | 7 | `feature/phase-ri4-stock-ledger-store-issues` |
 | [ ] | RI5 | Payments register | 3 | `feature/phase-ri5-payments-register` |
 | [ ] | RI6 | Reports, labels, station PINs, hardening, demo data, docs | 3 | `feature/phase-ri6-reports-pins-hardening` |
 

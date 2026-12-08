@@ -7,6 +7,7 @@ use App\Http\Resources\Api\V1\LotResource;
 use App\Models\Lot;
 use App\Support\ListQuery;
 use App\Support\Receiving;
+use App\Support\Store;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -48,6 +49,23 @@ class LotController extends Controller
             'defect_points' => ['nullable', 'integer', 'between:0,100000'],
             'note' => ['nullable', 'string', 'max:500'],
         ]));
+
+        return $this->show($lot->refresh());
+    }
+
+    /** Move goods of this lot to another location */
+    public function transfer(Request $request, Lot $lot): LotResource
+    {
+        Gate::authorize('stock.transfer');
+        /** @var array{from_location_id: int, to_location_id: int, quantity: string, transferred_date: string, note?: string|null} $data */
+        $data = $request->validate([
+            'from_location_id' => ['required', 'integer', 'exists:locations,id'],
+            'to_location_id' => ['required', 'integer', 'different:from_location_id', Rule::exists('locations', 'id')->where('active', true)],
+            'quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'lt:100000000'],
+            'transferred_date' => ['required', 'date_format:Y-m-d'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+        Store::transfer($lot, $data);
 
         return $this->show($lot->refresh());
     }

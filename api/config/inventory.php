@@ -25,6 +25,22 @@ return [
     // How much more than a purchase order line may be received, in percent of the line quantity.
     'over_receipt_percent' => 5,
 
+    // Where goods are issued to. A section works on an order, so an issue to a section must name one.
+    'issue_destinations' => [
+        'section' => 'Section',
+        'office' => 'Office',
+        'external' => 'Outside the factory',
+    ],
+
+    // Store divisions whose lots must carry one of the order's certifications to be issued to it.
+    'certified_divisions' => ['fabric'],
+
+    // Divisions received from the floor without a purchase order.
+    'floor_receipt_divisions' => ['finished_goods', 'scrap'],
+
+    // Lots with these inspection results leave only to outside the factory.
+    'blocked_inspection_results' => ['failed', 'hold'],
+
     'inspection_results' => [
         'passed' => 'Passed',
         'failed' => 'Failed',
@@ -47,6 +63,7 @@ return [
     // Stock ledger entry types. sign: how the quantity moves the balance of its location
     // (0 = either way; a transfer is one entry out and one in).
     'movements' => [
+        'opening' => ['label' => 'Opening stock', 'sign' => 1],
         'receipt' => ['label' => 'Receipt', 'sign' => 1],
         'issue' => ['label' => 'Issue', 'sign' => -1],
         'return' => ['label' => 'Return to store', 'sign' => 1],

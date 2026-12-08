@@ -110,3 +110,9 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Nothing enters stock unapproved**: a check-in is pending; approval creates one lot per line and posts the receipts. Damaged quantity is recorded on the line only.
 - **Over-delivery** is limited by `inventory.over_receipt_percent`, counting check-ins still pending.
 - **Money in the admin** is typed in taka and sent as paisa with `toPaisa()` (no floating point); `toForm`/`toPayload` on a module config convert in plain forms.
+
+## Store (RI4)
+- **Store rules** live in `App\Support\Store`: lock the lot (several: in id order), check `Stock::holds()`, post, then `Stock::warnIfLow()` for what went out.
+- **Every issue has an approved request** and is made once; an issue to a section names its order.
+- **What may not be issued** is decided only by `Store::refusal()`: certification (divisions in `inventory.certified_divisions`), blocked inspection results, another buyer's free-issue goods.
+- **A permission-gated CSV import** that is not "create" sets `csv.importPermission` on the module config.

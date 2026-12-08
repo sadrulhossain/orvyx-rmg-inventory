@@ -107,6 +107,7 @@ final class Receiving
 
             $return = $lot->returns()->create([...$data, 'number' => Documents::number('RTS', 'return_numbers'), 'returned_by' => Auth::id()]);
             Stock::post('supplier_return', $lot, (int) $data['location_id'], $data['quantity'], $data['returned_date'], $return);
+            Stock::warnIfLow($lot->material_id, $data['quantity']);
 
             $order = $lot->deliveryLine?->delivery?->purchaseOrder;
 
