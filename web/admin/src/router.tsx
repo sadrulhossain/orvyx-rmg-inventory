@@ -75,7 +75,8 @@ export const router = createBrowserRouter([
           path: config.path.slice(1),
           element: (
             <RequirePermission permission={`${config.key}.view`}>
-              <Page config={config} />
+              {/* Keyed, so one list never inherits another's rows, search, page or open dialog. */}
+              <Page key={config.key} config={config} />
             </RequirePermission>
           ),
         }
@@ -84,7 +85,7 @@ export const router = createBrowserRouter([
         path,
         element: (
           <RequirePermission permission={permission}>
-            <Page />
+            <Page key={path} />
           </RequirePermission>
         ),
       })),

@@ -115,3 +115,13 @@ it('refuses to change the payments register in the database', function (): void 
 
     expect(fn () => DB::table('payment_allocations')->update(['amount' => 1]))->toThrow(QueryException::class);
 });
+
+it('refuses to return to a supplier a lot that never had one', function (): void {
+    ($this->user)((string) config('access.superadmin_role'));
+    $this->seed(DemoSeeder::class);
+    $lot = Lot::query()->whereNull('supplier_id')->firstOrFail();
+
+    $this->actingAs(($this->user)('store_manager'), 'api')
+        ->postJson("/api/v1/lots/{$lot->id}/returns", ['location_id' => $lot->entries()->value('location_id'), 'quantity' => '1', 'returned_date' => now()->toDateString(), 'reason' => 'Wrong goods'])
+        ->assertUnprocessable()->assertSee('did not come from a supplier');
+});
