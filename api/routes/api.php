@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdjustmentController;
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\BuyerController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\IssueController;
+use App\Http\Controllers\Api\V1\IssueRequestController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\LogoutController;
@@ -23,6 +26,7 @@ use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
+use App\Http\Controllers\Api\V1\OpeningStockController;
 use App\Http\Controllers\Api\V1\OrderBreakdownController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderPlanController;
@@ -34,6 +38,8 @@ use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\SizeController;
+use App\Http\Controllers\Api\V1\StockController;
+use App\Http\Controllers\Api\V1\StoreReceiptController;
 use App\Http\Controllers\Api\V1\StyleController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierCsvController;
@@ -154,6 +160,24 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('lots', LotController::class)->only(['index', 'show']);
         Route::post('lots/{lot}/inspections', [LotController::class, 'inspect']);
         Route::post('lots/{lot}/returns', [LotController::class, 'giveBack']);
+        Route::post('lots/{lot}/transfers', [LotController::class, 'transfer']);
+        Route::middleware('can:stock.view')->group(function (): void {
+            Route::get('stock', [StockController::class, 'index']);
+            Route::get('stock/export', [StockController::class, 'export']);
+            Route::get('stock-entries', [StockController::class, 'entries']);
+            Route::get('stock-entries/export', [StockController::class, 'exportEntries']);
+        });
+        Route::post('stock/import', OpeningStockController::class)->middleware('can:stock.import');
+        Route::apiResource('issue-requests', IssueRequestController::class)->parameters(['issue-requests' => 'issueRequest']);
+        Route::put('issue-requests/{issueRequest}/lines', [IssueRequestController::class, 'lines']);
+        Route::patch('issue-requests/{issueRequest}/status', [IssueRequestController::class, 'status']);
+        Route::get('issue-requests/{issueRequest}/available', [IssueRequestController::class, 'available']);
+        Route::post('issue-requests/{issueRequest}/issue', [IssueRequestController::class, 'issue']);
+        Route::apiResource('issues', IssueController::class)->only(['index', 'show']);
+        Route::post('issues/{issue}/lines/{line}/returns', [IssueController::class, 'takeBack']);
+        Route::apiResource('adjustments', AdjustmentController::class)->only(['index', 'store']);
+        Route::patch('adjustments/{adjustment}/status', [AdjustmentController::class, 'status']);
+        Route::apiResource('store-receipts', StoreReceiptController::class)->only(['index', 'store'])->parameters(['store-receipts' => 'storeReceipt']);
         // <make:module routes> new modules register their routes above this line
     });
 });

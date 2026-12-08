@@ -5,7 +5,8 @@ import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
 import { IconButton } from '../components/IconButton'
 import { LabelSheet, PrintDialog } from '../components/Print'
-import { today } from '../merch/data'
+import { today, useOptions } from '../merch/data'
+import { ADJUSTMENT_TYPES } from '../store/data'
 import { INSPECTION_RESULTS, labelOf, OWNERSHIP, qty } from './data'
 import { PageHeader, Table, useRecord } from './ui'
 
@@ -57,6 +58,7 @@ export function LotPage() {
   const { id } = useParams()
   const can = useAuth((s) => s.can)
   const { record, run } = useRecord<Lot>(`/v1/lots/${id}`)
+  const locations = useOptions('locations', can('stock.transfer'))
   const [printing, setPrinting] = useState(false)
 
   if (record.isError) return <p role="alert" className="text-danger">Could not load the lot.</p>
@@ -111,6 +113,88 @@ export function LotPage() {
                 <label className="sm:col-span-2">
                   {label('Note')}
                   <input className="field" {...field('note')} />
+                </label>
+              </>
+            )}
+          </ActionForm>
+        )}
+        {can('stock.transfer') && lot.balances.length > 0 && (
+          <ActionForm title="Move to another location" submit="Move" start={{ transferred_date: today(), from_location_id: String(lot.balances[0]!.location_id) }} onSubmit={(body) => run(() => api.request('POST', `/v1/lots/${lot.id}/transfers`, { body }), 'Moved')}>
+            {(field) => (
+              <>
+                <label>
+                  {label('From')}
+                  <select className="field" required {...field('from_location_id')}>
+                    {lot.balances.map((b) => (
+                      <option key={b.location_id} value={b.location_id}>
+                        {b.location} ({qty(b.quantity)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {label('To')}
+                  <select className="field" required {...field('to_location_id')}>
+                    <option value="">Choose...</option>
+                    {locations.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {label(`Quantity (${lot.unit})`)}
+                  <input className="field" inputMode="decimal" required {...field('quantity')} />
+                </label>
+                <label>
+                  {label('Moved on')}
+                  <input className="field" type="date" required {...field('transferred_date')} />
+                </label>
+              </>
+            )}
+          </ActionForm>
+        )}
+        {can('adjustments.create') && lot.balances.length > 0 && (
+          <ActionForm
+            title="Adjust or write off"
+            submit="Send for approval"
+            start={{ adjusted_date: today(), type: 'adjustment', location_id: String(lot.balances[0]!.location_id) }}
+            onSubmit={(body) => run(() => api.request('POST', '/v1/adjustments', { body: { ...body, lot_id: lot.id } }), 'Sent for approval')}
+          >
+            {(field) => (
+              <>
+                <label>
+                  {label('Type')}
+                  <select className="field" required {...field('type')}>
+                    {ADJUSTMENT_TYPES.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {label('Location')}
+                  <select className="field" required {...field('location_id')}>
+                    {lot.balances.map((b) => (
+                      <option key={b.location_id} value={b.location_id}>
+                        {b.location} ({qty(b.quantity)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {label(`Quantity (${lot.unit}); a count correction can be negative`)}
+                  <input className="field" required {...field('quantity')} />
+                </label>
+                <label>
+                  {label('Date')}
+                  <input className="field" type="date" required {...field('adjusted_date')} />
+                </label>
+                <label className="sm:col-span-2">
+                  {label('Reason')}
+                  <input className="field" required {...field('reason')} />
                 </label>
               </>
             )}

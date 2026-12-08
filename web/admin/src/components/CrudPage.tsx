@@ -80,8 +80,8 @@ export interface CrudConfig {
   /** The API accepts `?search=` on this list. */
   search?: boolean
   filters?: ListFilter[]
-  /** `export`: GET `${endpoint}/export`. `import`: the columns of POST `${endpoint}/import` (needs `${key}.create`). */
-  csv?: { export?: boolean; import?: string[] }
+  /** `export`: GET `${endpoint}/export`. `import`: the columns of POST `${endpoint}/import` (needs `importPermission`, else `${key}.create`). */
+  csv?: { export?: boolean; import?: string[]; importPermission?: string }
   /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
   attachments?: string
   /** Where the form's values differ from the API's (money is typed in taka, stored in paisa). */
@@ -201,7 +201,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         values={query}
         onChange={setParam}
         onExport={config.csv?.export ? () => void downloadFile(`${config.endpoint}/export`, `${config.key}.csv`, params).catch(() => toast.error('Export failed')) : undefined}
-        onImport={config.csv?.import && canCreate ? () => setImporting(true) : undefined}
+        onImport={config.csv?.import && (config.csv.importPermission ? can(config.csv.importPermission) : canCreate) ? () => setImporting(true) : undefined}
         onLabels={config.labels && rows.length > 0 ? () => setLabelling(true) : undefined}
       />
 

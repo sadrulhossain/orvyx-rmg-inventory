@@ -34,6 +34,11 @@ class DatabaseSeeder extends Seeder
             DeliveryModuleSeeder::class,
             InvoiceModuleSeeder::class,
             LotModuleSeeder::class,
+            StockModuleSeeder::class,
+            IssueRequestModuleSeeder::class,
+            IssueModuleSeeder::class,
+            StoreReceiptModuleSeeder::class,
+            AdjustmentModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,
             OauthClientSeeder::class,
