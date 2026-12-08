@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Models\User;
+use App\Support\Station;
 use Illuminate\Http\JsonResponse;
 use Laravel\Passport\AccessToken;
 
@@ -13,7 +14,8 @@ class ProfileController extends Controller
     /**
      * Update own profile
      *
-     * `name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out
+     * `name`, and/or `password` with `current_password` and `password_confirmation`, and/or a store `pin` (4 to 6 digits) with
+     * `current_password`. Other sessions are signed out
      * when the password changes. Returns the same body as `GET /me`.
      */
     public function update(UpdateProfileRequest $request, MeController $me): JsonResponse
@@ -23,6 +25,10 @@ class ProfileController extends Controller
         $data = $request->safe()->only(['name', 'password']);
 
         $user->update($data);
+
+        if ($request->filled('pin')) {
+            Station::setPin($user, $request->string('pin')->toString());
+        }
 
         if (isset($data['password'])) {
             $token = $user->token();

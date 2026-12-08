@@ -18,9 +18,17 @@ final class Audit
     {
         $actor = auth('api')->user() ?? auth()->user();
 
+        $label = $actor instanceof User ? $actor->email : null;
+        $staff = request()->attributes->get(Station::STAFF);
+
+        // On a shared computer the entry belongs to the person who entered their PIN.
+        if ($staff instanceof User) {
+            [$actor, $label] = [$staff, "{$staff->email} (on {$label})"];
+        }
+
         return AuditLog::query()->create([
             'user_id' => $actor?->getAuthIdentifier(),
-            'user_label' => $actor instanceof User ? $actor->email : null,
+            'user_label' => $label,
             'event' => $event,
             'auditable_type' => $subject === null ? null : class_basename($subject),
             'auditable_id' => $subject?->getKey(),

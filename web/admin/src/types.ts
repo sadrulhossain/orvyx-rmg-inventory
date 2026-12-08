@@ -5,6 +5,8 @@ export interface Me {
   name: string
   email: string
   is_superadmin: boolean
+  /** A shared store computer: entries need a staff PIN. */
+  is_station?: boolean
   roles: string[]
   permissions: string[]
 }

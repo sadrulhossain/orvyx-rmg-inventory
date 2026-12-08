@@ -7,6 +7,7 @@ import { FormField } from '../components/FormField'
 import { toast } from '../components/Toast'
 import { fieldErrors } from '../lib/crud'
 import { checkPasswordChange, type PasswordForm } from '../lib/profile'
+import { PinForm } from '../station/PinForm'
 import type { Me } from '../types'
 
 const emptyPassword: PasswordForm = { current_password: '', password: '', password_confirmation: '' }
@@ -87,6 +88,7 @@ export function ProfilePage() {
           Change password
         </button>
       </form>
+      {!useAuth.getState().user?.is_station && <PinForm />}
     </section>
   )
 }

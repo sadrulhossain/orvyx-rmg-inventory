@@ -6631,6 +6631,9 @@
                                                 "is_superadmin": {
                                                     "type": "boolean"
                                                 },
+                                                "is_station": {
+                                                    "type": "boolean"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -6663,6 +6666,7 @@
                                                 "name",
                                                 "email",
                                                 "is_superadmin",
+                                                "is_station",
                                                 "roles",
                                                 "permissions"
                                             ]
@@ -6682,7 +6686,7 @@
             },
             "patch": {
                 "operationId": "profile.update",
-                "description": "`name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out\nwhen the password changes. Returns the same body as `GET /me`.",
+                "description": "`name`, and/or `password` with `current_password` and `password_confirmation`, and/or a store `pin` (4 to 6 digits) with\n`current_password`. Other sessions are signed out\nwhen the password changes. Returns the same body as `GET /me`.",
                 "summary": "Update own profile",
                 "tags": [
                     "Profile"
@@ -6719,6 +6723,9 @@
                                                 "is_superadmin": {
                                                     "type": "boolean"
                                                 },
+                                                "is_station": {
+                                                    "type": "boolean"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -6751,6 +6758,7 @@
                                                 "name",
                                                 "email",
                                                 "is_superadmin",
+                                                "is_station",
                                                 "roles",
                                                 "permissions"
                                             ]
@@ -10360,6 +10368,40 @@
                 }
             }
         },
+        "/v1/users/{user}/pin": {
+            "delete": {
+                "operationId": "pin.destroy",
+                "summary": "Remove a user's store PIN",
+                "tags": [
+                    "Pin"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/purchase-orders": {
             "get": {
                 "operationId": "purchase-orders.index",
@@ -11016,6 +11058,107 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/{report}": {
+            "get": {
+                "operationId": "report.show",
+                "description": "`movement` takes `from` and `to` (the current month by default). `valuation` is in paisa and needs `stock.value`.",
+                "summary": "Stock movement, stock age or valuation",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/{report}/export": {
+            "get": {
+                "operationId": "report.export",
+                "summary": "Export a report as CSV",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -12534,6 +12677,152 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/station/staff": {
+            "get": {
+                "operationId": "station.staff",
+                "summary": "Staff who can work on this shared computer",
+                "tags": [
+                    "Station"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/station/batches": {
+            "post": {
+                "operationId": "station.open",
+                "description": "Send the returned `token` in the `X-Station-Batch` header with each entry.",
+                "summary": "Enter a PIN to open an entry batch",
+                "tags": [
+                    "Station"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer"
+                                    },
+                                    "pin": {
+                                        "type": "string",
+                                        "maxLength": 10
+                                    }
+                                },
+                                "required": [
+                                    "user_id",
+                                    "pin"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string"
+                                                },
+                                                "staff": {
+                                                    "type": "string"
+                                                },
+                                                "expires_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "token",
+                                                "staff",
+                                                "expires_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "station.close",
+                "summary": "End the batch",
+                "tags": [
+                    "Station"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -18001,6 +18290,16 @@
                         "minLength": 12,
                         "maxLength": 255
                     },
+                    "is_station": {
+                        "type": "boolean"
+                    },
+                    "pin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^\\d{4,6}$"
+                    },
                     "roles": {
                         "type": "array",
                         "items": {
@@ -18561,6 +18860,10 @@
                     "current_password": {
                         "type": "string"
                     },
+                    "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{4,6}$"
+                    },
                     "password": {
                         "type": "string",
                         "minLength": 12,
@@ -18798,6 +19101,16 @@
                         "minLength": 12,
                         "maxLength": 255
                     },
+                    "is_station": {
+                        "type": "boolean"
+                    },
+                    "pin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^\\d{4,6}$"
+                    },
                     "roles": {
                         "type": "array",
                         "items": {
@@ -18846,6 +19159,12 @@
                     "is_superadmin": {
                         "type": "boolean"
                     },
+                    "is_station": {
+                        "type": "boolean"
+                    },
+                    "has_pin": {
+                        "type": "boolean"
+                    },
                     "status": {
                         "type": "string",
                         "enum": [
@@ -18874,6 +19193,8 @@
                     "email",
                     "roles",
                     "is_superadmin",
+                    "is_station",
+                    "has_pin",
                     "status",
                     "suspended_at",
                     "created_at"

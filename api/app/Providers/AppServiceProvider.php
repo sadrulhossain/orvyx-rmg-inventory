@@ -40,7 +40,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(300)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
+        // PIN tries are also limited per shared computer, on top of the lock per person.
+        RateLimiter::for('pin', fn (Request $request) => Limit::perMinute(10)->by('pin|'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::define('use-station', fn (User $user) => (bool) $user->is_station);
 
         // Superadmin passes every gate check (permissions, policies, can: middleware).
         // Deleting or suspending an account is the exception: UserPolicy protects superadmins from everyone, superadmins included.

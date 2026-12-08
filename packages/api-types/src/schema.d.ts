@@ -1007,7 +1007,8 @@ export interface paths {
         head?: never;
         /**
          * Update own profile
-         * @description `name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out
+         * @description `name`, and/or `password` with `current_password` and `password_confirmation`, and/or a store `pin` (4 to 6 digits) with
+         *     `current_password`. Other sessions are signed out
          *     when the password changes. Returns the same body as `GET /me`.
          */
         patch: operations["profile.update"];
@@ -1648,6 +1649,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{user}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a user's store PIN */
+        delete: operations["pin.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/purchase-orders": {
         parameters: {
             query?: never;
@@ -1720,6 +1738,43 @@ export interface paths {
         head?: never;
         /** Submit, approve, send back, cancel or close */
         patch: operations["purchaseOrder.status"];
+        trace?: never;
+    };
+    "/v1/reports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock movement, stock age or valuation
+         * @description `movement` takes `from` and `to` (the current month by default). `valuation` is in paisa and needs `stock.value`.
+         */
+        get: operations["report.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/{report}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export a report as CSV */
+        get: operations["report.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/requisitions": {
@@ -1979,6 +2034,44 @@ export interface paths {
         post?: never;
         /** Delete a size */
         delete: operations["sizes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/station/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff who can work on this shared computer */
+        get: operations["station.staff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/station/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enter a PIN to open an entry batch
+         * @description Send the returned `token` in the `X-Station-Batch` header with each entry.
+         */
+        post: operations["station.open"];
+        /** End the batch */
+        delete: operations["station.close"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3069,6 +3162,8 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            is_station?: boolean;
+            pin?: string | null;
             roles?: ""[];
         };
         /** StyleResource */
@@ -3206,6 +3301,7 @@ export interface components {
         UpdateProfileRequest: {
             name?: string;
             current_password?: string;
+            pin?: string;
             password?: string;
             password_confirmation?: string;
         };
@@ -3271,6 +3367,8 @@ export interface components {
             /** Format: email */
             email?: string;
             password?: string | null;
+            is_station?: boolean;
+            pin?: string | null;
             roles?: ""[];
         };
         /** UpdateUserStatusRequest */
@@ -3286,6 +3384,8 @@ export interface components {
             /** @description The superadmin role is not assignable here, so it is left out of the editable list. */
             roles: unknown[];
             is_superadmin: boolean;
+            is_station: boolean;
+            has_pin: boolean;
             /** @enum {string} */
             status: "suspended" | "active";
             /** Format: date-time */
@@ -6259,6 +6359,7 @@ export interface operations {
                             name: string;
                             email: string;
                             is_superadmin: boolean;
+                            is_station: boolean;
                             roles: {
                                 relations: [
                                     "roles"
@@ -6296,6 +6397,7 @@ export interface operations {
                             name: string;
                             email: string;
                             is_superadmin: boolean;
+                            is_station: boolean;
                             roles: {
                                 relations: [
                                     "roles"
@@ -7787,6 +7889,30 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "pin.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "purchase-orders.index": {
         parameters: {
             query?: never;
@@ -8044,6 +8170,57 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "report.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "report.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "requisitions.index": {
@@ -8814,6 +8991,87 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "station.staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "station.open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    user_id: number;
+                    pin: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                            staff: string;
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "station.close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "stock.index": {

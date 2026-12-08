@@ -57,6 +57,15 @@ export const modules: CrudConfig[] = [
         done: 'User reactivated',
       },
       {
+        label: 'Remove store PIN',
+        icon: 'trash',
+        permission: 'users.update',
+        show: (r) => !r.is_superadmin && Boolean(r.has_pin),
+        confirm: (r) => `Remove the store PIN of ${String(r.email)}?`,
+        run: (r) => api.request('DELETE', `/v1/users/${r.id}/pin`),
+        done: 'PIN removed',
+      },
+      {
         label: 'Sign out everywhere',
         icon: 'log-out',
         permission: 'users.update',
@@ -70,12 +79,15 @@ export const modules: CrudConfig[] = [
       { key: 'email', header: 'Email', sortable: true },
       { key: 'status', header: 'Status', render: (r) => (r.is_superadmin ? 'superadmin' : String(r.status)) },
       { key: 'roles', header: 'Roles', render: (r) => (Array.isArray(r.roles) ? r.roles.join(', ') : '') },
+      { key: 'pin', header: 'Store', render: (r) => (r.is_station ? 'Shared computer' : r.has_pin ? 'Has PIN' : '-') },
     ],
     fields: [
       { name: 'name', label: 'Name', required: true },
       { name: 'email', label: 'Email', required: true },
       { name: 'password', label: 'Password', type: 'password', hint: 'At least 12 characters. When editing, leave blank to keep the current one.' },
       { name: 'roles', label: 'Roles', type: 'checkgroup', optionsFrom: { endpoint: '/v1/roles', map: (role: { name: string }) => ({ value: role.name, label: role.name }) } },
+      { name: 'is_station', label: 'Shared store computer', type: 'checkbox', hint: 'It can only make store entries, each with a staff PIN. Give it the storekeeper role.' },
+      { name: 'pin', label: 'Store PIN', type: 'password', hint: '4 to 6 digits. Leave blank to keep the current one.', when: (values) => !values.is_station },
     ],
   },
   {

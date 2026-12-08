@@ -9,7 +9,6 @@ use App\Models\Invoice;
 use App\Models\Lot;
 use App\Models\PurchaseOrder;
 use App\Models\SupplierReturn;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -45,7 +44,7 @@ final class Receiving
                 'received_date' => $data['received_date'],
                 'note' => $data['note'] ?? null,
             ]);
-            $delivery->forceFill(['number' => Documents::number('GRN', 'delivery_numbers'), 'status' => 'pending', 'received_by' => Auth::id()])->save();
+            $delivery->forceFill(['number' => Documents::number('GRN', 'delivery_numbers'), 'status' => 'pending', 'received_by' => Station::actorId()])->save();
 
             foreach ($lines as $line) {
                 $delivery->lines()->create($line);
@@ -88,7 +87,7 @@ final class Receiving
     public static function inspect(Lot $lot, array $data): Inspection
     {
         return DB::transaction(function () use ($lot, $data): Inspection {
-            $inspection = $lot->inspections()->create([...$data, 'inspected_by' => Auth::id()]);
+            $inspection = $lot->inspections()->create([...$data, 'inspected_by' => Station::actorId()]);
             $lot->forceFill(['inspection_result' => $data['result']])->save();
 
             return $inspection;
@@ -105,7 +104,7 @@ final class Receiving
                 throw ValidationException::withMessages(['quantity' => 'The lot does not hold that much at this location.']);
             }
 
-            $return = $lot->returns()->create([...$data, 'number' => Documents::number('RTS', 'return_numbers'), 'returned_by' => Auth::id()]);
+            $return = $lot->returns()->create([...$data, 'number' => Documents::number('RTS', 'return_numbers'), 'returned_by' => Station::actorId()]);
             Stock::post('supplier_return', $lot, (int) $data['location_id'], $data['quantity'], $data['returned_date'], $return);
             Stock::warnIfLow($lot->material_id, $data['quantity']);
 

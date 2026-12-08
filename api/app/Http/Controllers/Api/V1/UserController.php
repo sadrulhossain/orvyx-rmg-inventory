@@ -11,11 +11,13 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\ListQuery;
 use App\Support\Notify;
+use App\Support\Station;
 use App\Support\UserList;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -46,7 +48,8 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): UserResource
     {
         $data = $request->validated();
-        $user = User::query()->create(collect($data)->only(['name', 'email', 'password'])->all());
+        $user = User::query()->create(collect($data)->only(['name', 'email', 'password', 'is_station'])->all());
+        $this->applyPin($user, $data);
         $user->syncRoles($data['roles'] ?? []);
         Audit::record('roles_changed', $user, [], ['roles' => $user->roles->pluck('name')->sort()->values()->all()]);
 
@@ -61,13 +64,19 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
         $data = $request->validated();
-        $fields = collect($data)->only(['name', 'email', 'password'])->all();
+        // A shared computer account has no PIN and is never the account you are working in.
+        if (($data['is_station'] ?? false) && $user->is($request->user())) {
+            throw ValidationException::withMessages(['is_station' => 'You cannot turn your own account into a shared computer.']);
+        }
+
+        $fields = collect($data)->only(['name', 'email', 'password', 'is_station'])->all();
 
         if (($fields['password'] ?? null) === null) {
             unset($fields['password']);
         }
 
         $user->update($fields);
+        $this->applyPin($user, $data);
 
         if (isset($fields['password'])) {
             $user->revokeSessions();
@@ -100,5 +109,17 @@ class UserController extends Controller
         $user->delete();
 
         return response()->noContent();
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function applyPin(User $user, array $data): void
+    {
+        if ($user->is_station) {
+            Station::removePin($user);
+        }
+
+        if (! empty($data['pin'])) {
+            Station::setPin($user, (string) $data['pin']);
+        }
     }
 }

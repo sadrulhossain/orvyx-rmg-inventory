@@ -41,6 +41,21 @@ return [
     // Lots with these inspection results leave only to outside the factory.
     'blocked_inspection_results' => ['failed', 'hold'],
 
+    // Shared store computers: how a staff PIN is checked, and the only things a station account may change.
+    'station' => [
+        'batch_minutes' => 5,
+        'max_attempts' => 5,
+        'lock_minutes' => 15,
+        'writes' => [
+            'deliveries', 'deliveries/*',
+            'lots/*/inspections', 'lots/*/transfers',
+            'issue-requests', 'issue-requests/*',
+            'issues/*/lines/*/returns',
+            'store-receipts', 'adjustments',
+            'attachments/*',
+        ],
+    ],
+
     'inspection_results' => [
         'passed' => 'Passed',
         'failed' => 'Failed',

@@ -15,8 +15,12 @@ Gates (part of `sh scripts/check.sh`): `php artisan security:routes`, `composer 
 | Secrets | secret settings encrypted and write-only |
 | Audit | append-only (model and database trigger), sensitive values redacted; sign-in and sign-out are not logged |
 
+## Store computers and records
+- A staff PIN is hashed, limited to 5 tries (then locked 15 minutes) and 10 a minute per computer, and audited. It never signs anyone in and adds no permission.
+- A shared computer account can change only the store entry routes (`inventory.station`), never approves, and needs an open PIN batch for each entry.
+- The stock ledger, payment allocations and the audit log refuse updates in the database; payments refuse deletion.
+
 ## Open
 
-- The development CSP allows `'unsafe-inline'` and `'unsafe-eval'`; check the production policy before release.
 - The audit log has no purge; plan disk for it.
-- Image scans (Trivy) have not been run for this application; do so in the hardening phase.
+- Image scans (Trivy) have not been run for this application; do so before the first release.

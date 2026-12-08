@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Order;
 use App\Models\PurchaseOrder;
 use App\Models\Requisition;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,7 +19,7 @@ final class Purchasing
     {
         return DB::transaction(function () use ($attributes, $fromOrder): Requisition {
             $requisition = new Requisition($attributes);
-            $requisition->forceFill(['number' => Documents::number('REQ', 'requisition_numbers'), 'requested_by' => Auth::id(), 'status' => 'draft'])->save();
+            $requisition->forceFill(['number' => Documents::number('REQ', 'requisition_numbers'), 'requested_by' => Station::actorId(), 'status' => 'draft'])->save();
 
             if ($fromOrder) {
                 $plan = Order::query()->findOrFail($requisition->order_id)->plan()->first();

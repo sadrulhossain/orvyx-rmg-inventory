@@ -12,7 +12,6 @@ use App\Models\Order;
 use App\Models\StockTransfer;
 use App\Models\StoreReceipt;
 use App\Models\StoreReturn;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +27,7 @@ final class Store
         self::assertDestination($attributes['destination_type'], $attributes['order_id'] ?? null);
 
         $request = new IssueRequest($attributes);
-        $request->forceFill(['number' => Documents::number('ISR', 'issue_request_numbers'), 'requested_by' => Auth::id(), 'status' => 'draft'])->save();
+        $request->forceFill(['number' => Documents::number('ISR', 'issue_request_numbers'), 'requested_by' => Station::actorId(), 'status' => 'draft'])->save();
 
         return $request;
     }
@@ -176,7 +175,7 @@ final class Store
                 'destination' => $request->getAttribute('destination'),
                 'issued_date' => $data['issued_date'],
                 'note' => $data['note'] ?? null,
-                'issued_by' => Auth::id(),
+                'issued_by' => Station::actorId(),
             ]);
 
             $totals = [];
@@ -230,7 +229,7 @@ final class Store
                 throw ValidationException::withMessages(['quantity' => "Only {$open} of this line can still come back."]);
             }
 
-            $return = $line->returns()->create([...$data, 'number' => Documents::number('RET', 'store_return_numbers'), 'returned_by' => Auth::id()]);
+            $return = $line->returns()->create([...$data, 'number' => Documents::number('RET', 'store_return_numbers'), 'returned_by' => Station::actorId()]);
             Stock::post('return', $lot, (int) $data['location_id'], (string) $data['quantity'], $data['returned_date'], $return, $line->issue?->getAttribute('order_id'));
 
             return $return;
@@ -248,7 +247,7 @@ final class Store
                 throw ValidationException::withMessages(['quantity' => 'The lot does not hold that much at this location.']);
             }
 
-            $transfer = StockTransfer::query()->create([...$data, 'lot_id' => $lot->id, 'number' => Documents::number('TRF', 'transfer_numbers'), 'transferred_by' => Auth::id()]);
+            $transfer = StockTransfer::query()->create([...$data, 'lot_id' => $lot->id, 'number' => Documents::number('TRF', 'transfer_numbers'), 'transferred_by' => Station::actorId()]);
             Stock::post('transfer', $lot, (int) $data['from_location_id'], "-{$quantity}", $data['transferred_date'], $transfer);
             Stock::post('transfer', $lot, (int) $data['to_location_id'], $quantity, $data['transferred_date'], $transfer);
 
@@ -259,7 +258,7 @@ final class Store
     /** @param  array<string, mixed>  $data */
     public static function requestAdjustment(array $data): Adjustment
     {
-        $adjustment = new Adjustment([...$data, 'number' => Documents::number('ADJ', 'adjustment_numbers'), 'requested_by' => Auth::id()]);
+        $adjustment = new Adjustment([...$data, 'number' => Documents::number('ADJ', 'adjustment_numbers'), 'requested_by' => Station::actorId()]);
         $adjustment->forceFill(['status' => 'submitted'])->save();
 
         Documents::askApproval('adjustments', 'adjustment.submitted', (string) $adjustment->getAttribute('number'), '/adjustments');
@@ -323,7 +322,7 @@ final class Store
                 'received_date' => $data['received_date'],
                 'source' => $data['source'],
                 'note' => $data['note'] ?? null,
-                'received_by' => Auth::id(),
+                'received_by' => Station::actorId(),
             ]);
             Stock::post('receipt', $lot, (int) $data['location_id'], (string) $data['quantity'], $data['received_date'], $receipt);
 
