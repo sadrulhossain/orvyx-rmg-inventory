@@ -12,5 +12,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RI4 | Stock ledger, store, issues, finished goods and scrap, opening stock CSV | 7 | `feature/phase-ri4-stock-ledger-store-issues` |
 | [x] | RI5 | Payments register | 3 | `feature/phase-ri5-payments-register` |
 | [x] | RI6 | Reports, labels, station PINs, hardening, demo data, docs | 3 | `feature/phase-ri6-reports-pins-hardening` |
+| [x] | RI7 | Stock count and stock reserved per order | 1 | `feature/phase-ri7-stock-count-reservation` |
+| [ ] | RI8 | Approval workflow, backup and restore tools | 1 | `feature/phase-ri8-approval-workflow-backup-restore` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

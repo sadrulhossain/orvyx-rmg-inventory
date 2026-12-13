@@ -48,6 +48,13 @@ return [
         'email' => false,
     ],
 
+    'stock_count.submitted' => [
+        'subject' => 'Stock count {number} is waiting for approval',
+        'body' => 'Count {number} changes stock only after you approve its variances.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
     'stock.low' => [
         'subject' => '{material} is below its reorder level',
         'body' => '{material} is down to {quantity}; its reorder level is {level}.',

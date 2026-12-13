@@ -27,7 +27,10 @@ import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
 import { LedgerPage, StockPage } from './store/configs'
 import { IssuePage } from './store/IssuePage'
+import { AvailabilityPage } from './store/AvailabilityPage'
 import { IssueRequestPage } from './store/IssueRequestPage'
+import { StockCountPage } from './store/StockCountPage'
+import { StockCountsPage } from './store/StockCountsPage'
 
 /** Modules that need more than the plain page; everything else renders CrudPage directly. */
 const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { deliveries: DeliveriesPage, stock: StockPage, payments: PaymentsPage }
@@ -44,6 +47,9 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['stock-ledger', 'stock.view', LedgerPage],
   ['issue-requests/:id', 'issue_requests.view', IssueRequestPage],
   ['issues/:id', 'issues.view', IssuePage],
+  ['stock-counts', 'stock_counts.view', StockCountsPage],
+  ['stock-counts/:id', 'stock_counts.view', StockCountPage],
+  ['availability', 'stock.view', AvailabilityPage],
   ['payments/new', 'payments.create', NewPaymentPage],
   ['payments/:id', 'payments.view', PaymentPage],
   ['ageing', 'payments.reports', AgeingPage],

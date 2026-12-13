@@ -40,12 +40,14 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RequisitionController;
+use App\Http\Controllers\Api\V1\ReservationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\SizeController;
 use App\Http\Controllers\Api\V1\StationController;
 use App\Http\Controllers\Api\V1\StockController;
+use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\StoreReceiptController;
 use App\Http\Controllers\Api\V1\StyleController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -185,6 +187,20 @@ Route::prefix('v1')->group(function (): void {
         Route::post('issues/{issue}/lines/{line}/returns', [IssueController::class, 'takeBack']);
         Route::apiResource('adjustments', AdjustmentController::class)->only(['index', 'store']);
         Route::patch('adjustments/{adjustment}/status', [AdjustmentController::class, 'status']);
+        Route::middleware('can:stock_counts.view')->group(function (): void {
+            Route::get('stock-counts', [StockCountController::class, 'index']);
+            Route::get('stock-counts/{stockCount}', [StockCountController::class, 'show']);
+        });
+        Route::middleware('can:stock_counts.create')->group(function (): void {
+            Route::post('stock-counts', [StockCountController::class, 'store']);
+            Route::put('stock-counts/{stockCount}/lines', [StockCountController::class, 'lines']);
+        });
+        // Submit and cancel need create; approve and reject are checked again inside (stock_counts.approve).
+        Route::patch('stock-counts/{stockCount}/status', [StockCountController::class, 'status'])->middleware('can:stock_counts.view');
+        Route::get('stock/availability', [ReservationController::class, 'availability'])->middleware('can:stock.view');
+        Route::get('orders/{order}/reservations', [ReservationController::class, 'index'])->middleware('can:reservations.view');
+        Route::post('orders/{order}/reservations', [ReservationController::class, 'store'])->middleware('can:reservations.create');
+        Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->middleware('can:reservations.create');
         Route::apiResource('store-receipts', StoreReceiptController::class)->only(['index', 'store'])->parameters(['store-receipts' => 'storeReceipt']);
         Route::get('payment-methods/options', [PaymentMethodController::class, 'options']);
         Route::apiResource('payment-methods', PaymentMethodController::class)->except('show')->parameters(['payment-methods' => 'paymentMethod']);
