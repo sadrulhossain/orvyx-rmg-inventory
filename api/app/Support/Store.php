@@ -163,7 +163,8 @@ final class Store
             }
 
             $type = (string) $request->getAttribute('destination_type');
-            // Locked in id order, so two issues of the same lots cannot deadlock.
+            // Materials first (a reservation locks the same row), then lots; both in id order so nothing can deadlock.
+            Material::query()->whereIn('id', Lot::query()->whereIn('id', array_column($data['lines'], 'lot_id'))->select('material_id'))->orderBy('id')->lockForUpdate()->get('id');
             $lots = Lot::query()->whereIn('id', array_column($data['lines'], 'lot_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $lots->load(['material.category', 'deliveryLine.delivery']);
 
@@ -191,6 +192,9 @@ final class Store
                 if (! Stock::holds($lot, (int) $line['location_id'], (string) $line['quantity'])) {
                     throw ValidationException::withMessages(["lines.{$i}.quantity" => "{$lot->number} does not hold that much at this location."]);
                 }
+
+                // Stock reserved for other orders is not ours to take; our own reservation is used first.
+                Reservations::assertIssuable($lot, $order?->id, (string) $line['quantity'], "lines.{$i}.quantity");
 
                 $issue->lines()->create($line);
                 Stock::post('issue', $lot, (int) $line['location_id'], (string) $line['quantity'], $data['issued_date'], $issue, $order?->id);

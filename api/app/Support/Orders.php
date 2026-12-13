@@ -96,7 +96,14 @@ final class Orders
             throw ValidationException::withMessages(['status' => 'Add the colour and size quantities before confirming.']);
         }
 
-        $order->forceFill(['status' => $status])->save();
+        DB::transaction(function () use ($order, $status): void {
+            $order->forceFill(['status' => $status])->save();
+
+            // What the order did not use goes back to every other order.
+            if (in_array($status, ['closed', 'cancelled'], true)) {
+                Reservations::releaseFor($order);
+            }
+        });
     }
 
     public static function makeBatches(Order $order, int $count): void

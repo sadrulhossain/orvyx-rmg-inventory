@@ -187,6 +187,15 @@ return [
             'create' => 'Record adjustments and damage',
             'approve' => 'Approve or reject adjustments',
         ],
+        'stock_counts' => [
+            'view' => 'View stock counts and variances',
+            'create' => 'Make count sheets and enter counts',
+            'approve' => 'Approve or reject count variances',
+        ],
+        'reservations' => [
+            'view' => 'View stock reserved for orders',
+            'create' => 'Reserve and release stock for orders',
+        ],
         'payments' => [
             'view' => 'View payments and receipts',
             'create' => 'Record payments, add proof and allocate advances',
@@ -243,6 +252,7 @@ return [
             'locations.view', 'locations.create', 'locations.update', 'locations.delete', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.delete', 'requisitions.approve', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.delete', 'purchase_orders.approve', 'deliveries.view', 'deliveries.create', 'deliveries.update', 'deliveries.delete', 'deliveries.approve', 'invoices.view', 'invoices.create', 'invoices.update', 'invoices.delete', 'lots.view', 'lots.update', 'lots.inspect', 'lots.return',
             'stock.view', 'stock.value', 'stock.alerts', 'stock.transfer', 'stock.import', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issues.view', 'issues.create', 'issues.return', 'store_receipts.view', 'store_receipts.create', 'adjustments.view', 'adjustments.create', 'adjustments.approve',
             'payments.view', 'payments.create', 'payments.approve', 'payments.reports', 'payments.alerts', 'buyer_invoices.view', 'buyer_invoices.create', 'buyer_invoices.update', 'buyer_invoices.delete', 'payment_methods.view', 'payment_methods.create', 'payment_methods.update', 'payment_methods.delete',
+            'stock_counts.view', 'stock_counts.create', 'stock_counts.approve', 'reservations.view', 'reservations.create',
             'reports.view',
         ],
         'general_manager' => [
@@ -252,6 +262,7 @@ return [
             'locations.view', 'requisitions.view', 'purchase_orders.view', 'deliveries.view', 'invoices.view', 'lots.view', 'requisitions.approve', 'purchase_orders.approve',
             'stock.view', 'stock.value', 'issue_requests.view', 'issues.view', 'store_receipts.view', 'adjustments.view', 'adjustments.approve',
             'payments.view', 'payments.approve', 'payments.reports', 'buyer_invoices.view', 'payment_methods.view',
+            'stock_counts.view', 'stock_counts.approve', 'reservations.view',
             'reports.view',
         ],
         'merchandiser' => [
@@ -262,6 +273,7 @@ return [
             'order_plans.view', 'order_plans.update',
             'requisitions.view', 'requisitions.create', 'requisitions.update', 'lots.view',
             'stock.view', 'issue_requests.view', 'issues.view',
+            'reservations.view', 'reservations.create',
         ],
         'purchase_officer' => [
             'dashboard.view',
@@ -277,6 +289,7 @@ return [
             'styles.view', 'orders.view', 'order_plans.view',
             'locations.view', 'locations.create', 'locations.update', 'locations.delete', 'requisitions.view', 'requisitions.create', 'requisitions.update', 'requisitions.approve', 'deliveries.view', 'deliveries.create', 'deliveries.update', 'deliveries.delete', 'deliveries.approve', 'invoices.view', 'lots.view', 'lots.update', 'lots.inspect', 'lots.return',
             'stock.view', 'stock.value', 'stock.alerts', 'stock.transfer', 'stock.import', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issue_requests.delete', 'issue_requests.approve', 'issues.view', 'issues.create', 'issues.return', 'store_receipts.view', 'store_receipts.create', 'adjustments.view', 'adjustments.create',
+            'stock_counts.view', 'stock_counts.create', 'stock_counts.approve', 'reservations.view', 'reservations.create',
             'reports.view',
         ],
         'storekeeper' => [
@@ -285,6 +298,7 @@ return [
             'orders.view', 'order_plans.view',
             'locations.view', 'requisitions.view', 'deliveries.view', 'deliveries.create', 'deliveries.update', 'lots.view', 'lots.update', 'lots.inspect',
             'stock.view', 'issue_requests.view', 'issue_requests.create', 'issue_requests.update', 'issues.view', 'issues.create', 'issues.return', 'store_receipts.view', 'store_receipts.create', 'adjustments.view',
+            'stock_counts.view', 'stock_counts.create',
         ],
         'accounts_officer' => [
             'dashboard.view',

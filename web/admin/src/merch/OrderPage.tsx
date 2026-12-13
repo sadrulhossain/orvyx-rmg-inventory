@@ -8,6 +8,7 @@ import { toast } from '../components/Toast'
 import { Breakdown, type OrderLine } from './Breakdown'
 import { showError, statusLabel } from './data'
 import { OrderPlan } from './OrderPlan'
+import { Reservations } from './Reservations'
 
 interface Order {
   id: number
@@ -88,6 +89,13 @@ export function OrderPage() {
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">Order plan</h2>
           <OrderPlan orderId={o.id} locked={locked} />
+        </div>
+      )}
+
+      {can('reservations.view') && (
+        <div className="space-y-2">
+          <h2 className="text-lg font-semibold">Reserved stock</h2>
+          <Reservations orderId={o.id} locked={locked} />
         </div>
       )}
 

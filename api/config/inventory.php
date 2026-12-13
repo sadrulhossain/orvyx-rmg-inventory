@@ -51,7 +51,7 @@ return [
             'lots/*/inspections', 'lots/*/transfers',
             'issue-requests', 'issue-requests/*',
             'issues/*/lines/*/returns',
-            'store-receipts', 'adjustments',
+            'store-receipts', 'adjustments', 'stock-counts', 'stock-counts/*',
             'attachments/*',
         ],
     ],
@@ -166,6 +166,13 @@ return [
             'submitted' => ['approved', 'rejected'],
             'approved' => [],
             'rejected' => [],
+        ],
+        'stock_count' => [
+            'open' => ['submitted', 'cancelled'],
+            'submitted' => ['approved', 'rejected'],
+            'approved' => [],
+            'rejected' => [],
+            'cancelled' => [],
         ],
         'adjustment' => [
             'submitted' => ['approved', 'rejected'],

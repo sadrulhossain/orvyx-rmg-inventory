@@ -126,3 +126,9 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **Who recorded an entry** is `Station::actorId()`, never `Auth::id()`, in any "…_by" column of a store document.
 - **A new store entry route** that a shared computer may use is added to `inventory.station.writes`.
 - **Reports** are queries on the ledger in `App\Support\Reports`; nothing is stored.
+
+## Counts and reservations (RI7)
+- **A count sheet** (`App\Support\StockCounts`) is a snapshot: lines hold the ledger balance up to `snapshot_entry_id`, so goods issued while people count are not variance. The sheet is blind while `open`; expected quantity and variance appear once submitted.
+- **An approved variance** is posted with `Stock::post('adjustment', ...)` (source: the count line) and needs a reason per line; a negative one is refused if the lot no longer holds it.
+- **Reservations** (`App\Support\Reservations`) are rows per order and material (a lot optional). What is still held is the active quantity minus what the order has had issued, calculated, never stored. They are released when the order closes or is cancelled (`Orders::setStatus`).
+- **Issuing** calls `Reservations::assertIssuable()`: only other orders' reservations block, so an order uses its own first. Lock order is material, then lot (reserve and issue both follow it).
