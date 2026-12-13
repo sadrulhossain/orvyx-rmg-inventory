@@ -43,7 +43,7 @@ Gates (part of `sh scripts/check.sh`): `php artisan security:routes`, `composer 
 | lcobucci/jwt 5.6.1 | 5.7.0 | 1 medium: ECDSA `verify()` throws on some correctly sized signatures |
 | phpseclib/phpseclib 4.0.3 | 4.0.4 | 2 high: ChaCha20-Poly1305 tag check skipped on the libsodium engine; unbounded PBES2/PBKDF2 key length (DoS). 1 medium: SSH2 `ping()` replays credentials |
 
-Reading of the findings: sign-in uses RS256 JWTs through Passport and no code here calls phpseclib's SSH, ChaCha20 or PBES2 directly; the stack's own routes do not use `whereRelation()` with user input, and the proxies in front are our nginx. None is known to be reachable, but the gate stays red until the three packages are raised (a deliberate bump in `docs/VERSIONS.md`, and DECISIONS 007 for phpseclib).
+Checked in this code base: nothing in `app`, `routes` or `database` calls `whereRelation()` or `wherePivot()`; nothing calls phpseclib directly (it arrives through Passport); the OAuth signing key is RSA, so the ECDSA advisory in lcobucci/jwt does not apply to it. Not checked: whether the `X-Forwarded-Prefix` advisories can be reached through the proxy setup (the API trusts `TRUSTED_PROXY_CIDR`). Treat all ten as open until the packages are raised; the gate stays red until then (a deliberate bump in `docs/VERSIONS.md`, and DECISIONS 007 for phpseclib).
 
 ## Open
 
