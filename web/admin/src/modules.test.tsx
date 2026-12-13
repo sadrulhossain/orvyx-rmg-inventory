@@ -67,7 +67,21 @@ describe('settings config', () => {
   })
 
   it('covers every API key and sends only those', () => {
-    expect(settingsKeys(settings).sort()).toEqual(['address', 'email', 'phone', 'site_name'])
+    expect(settingsKeys(settings).sort()).toEqual([
+      'address',
+      'approval_adjustment_limit',
+      'approval_adjustment_role',
+      'approval_purchase_order_limit',
+      'approval_purchase_order_role',
+      'approval_requisition_limit',
+      'approval_requisition_role',
+      'approval_stock_count_limit',
+      'approval_stock_count_role',
+      'backup_retention_days',
+      'email',
+      'phone',
+      'site_name',
+    ])
     const body = settingsPayload(settings, { site_name: 'S', phone: '', updated_at: 'x' })
     expect(body).toMatchObject({ site_name: 'S', phone: null })
     expect(body).not.toHaveProperty('updated_at')
