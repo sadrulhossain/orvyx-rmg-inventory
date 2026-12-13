@@ -116,6 +116,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List backups, newest first, with the stock figures each was made at */
+        get: operations["backup.index"];
+        put?: never;
+        /** Make a backup now (database dump and files); older backups past the retention setting are removed */
+        post: operations["backup.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/backups/{name}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a backup: checksums, then a test restore into a scratch database compared with the figures taken at backup */
+        post: operations["backup.verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/buyers/options": {
         parameters: {
             query?: never;
@@ -3468,6 +3503,15 @@ export interface components {
             phone?: string | null;
             /** Format: email */
             email?: string | null;
+            approval_requisition_limit?: number | null;
+            approval_requisition_role?: string | null;
+            approval_purchase_order_limit?: number | null;
+            approval_purchase_order_role?: string | null;
+            approval_adjustment_limit?: number | null;
+            approval_adjustment_role?: string | null;
+            approval_stock_count_limit?: number | null;
+            approval_stock_count_role?: string | null;
+            backup_retention_days?: number;
         };
         /** UpdateSizeRequest */
         UpdateSizeRequest: {
@@ -3927,6 +3971,133 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "backup.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "backup.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            created_at: string;
+                            database: string;
+                            files: unknown[];
+                            figures: {
+                                entries: number;
+                                total: string;
+                                balances: string;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @constant */
+                            code: "backup_failed";
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "backup.verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            ok: boolean;
+                            checks: ({
+                                check: string;
+                                ok: boolean;
+                                /** @enum {string} */
+                                detail: "matches" | "missing or changed";
+                            } | {
+                                check: string;
+                                ok: boolean;
+                                detail: string;
+                            } | {
+                                /** @constant */
+                                check: "Test restore into a scratch database";
+                                ok: boolean;
+                                detail: string;
+                            })[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @constant */
+                            code: "not_found";
+                            message: string;
+                        };
+                    };
+                };
+            };
         };
     };
     "buyer.options": {

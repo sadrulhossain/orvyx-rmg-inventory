@@ -79,7 +79,8 @@ class DemoSeeder extends Seeder
             ['material_id' => $jersey->id, 'quantity' => '2000', 'unit_price' => 32000],
             ['material_id' => $button->id, 'quantity' => '10000', 'unit_price' => 150],
         ]);
-        Purchasing::moveOrder($purchase, 'submitted');
+        // Sample data has no one who asked, so the order is put straight into the state waiting for approval.
+        $purchase->forceFill(['status' => 'submitted'])->save();
         Purchasing::moveOrder($purchase, 'approved');
 
         [$fabricLine, $buttonLine] = $purchase->lines()->get()->all();

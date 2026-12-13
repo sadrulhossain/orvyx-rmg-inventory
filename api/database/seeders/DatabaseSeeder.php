@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             StoreReceiptModuleSeeder::class,
             AdjustmentModuleSeeder::class,
             StockCountModuleSeeder::class,
+            BackupModuleSeeder::class,
             PaymentModuleSeeder::class,
             BuyerInvoiceModuleSeeder::class,
             PaymentMethodModuleSeeder::class,

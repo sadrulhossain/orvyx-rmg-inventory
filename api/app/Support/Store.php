@@ -264,6 +264,7 @@ final class Store
     {
         $adjustment = new Adjustment([...$data, 'number' => Documents::number('ADJ', 'adjustment_numbers'), 'requested_by' => Station::actorId()]);
         $adjustment->forceFill(['status' => 'submitted'])->save();
+        Approvals::requested($adjustment, 'adjustment');
 
         Documents::askApproval('adjustments', 'adjustment.submitted', (string) $adjustment->getAttribute('number'), '/adjustments');
 

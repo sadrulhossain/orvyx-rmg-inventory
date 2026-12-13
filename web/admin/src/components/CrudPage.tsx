@@ -29,7 +29,9 @@ export interface RowAction {
   show?: (row: Row) => boolean
   /** Asked before running; omit to run at once. */
   confirm?: (row: Row) => string
-  run: (row: Row) => Promise<unknown>
+  /** Asks for a reason first (a rejection needs one); the action is not run without it. */
+  reason?: (row: Row) => string
+  run: (row: Row, reason?: string) => Promise<unknown>
   done?: string
 }
 
@@ -158,7 +160,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   })
 
   const act = useMutation({
-    mutationFn: ({ action, row }: { action: RowAction; row: Row }) => action.run(row),
+    mutationFn: ({ action, row, reason }: { action: RowAction; row: Row; reason?: string }) => action.run(row, reason),
     onSuccess: (_, { action }) => {
       toast.success(action.done ?? `${action.label} done`)
       setActing(null)
@@ -169,7 +171,18 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       toast.error(error instanceof ApiError && error.status === 403 ? "You are not allowed to do that" : `Could not ${action.label.toLowerCase()}`)
     },
   })
-  const runAction = (action: RowAction, row: Row) => (action.confirm ? setActing({ action, row }) : act.mutate({ action, row }))
+  const runAction = (action: RowAction, row: Row) => {
+    if (action.reason) {
+      const reason = window.prompt(action.reason(row))?.trim()
+
+      if (reason) act.mutate({ action, row, reason })
+
+      return
+    }
+
+    if (action.confirm) setActing({ action, row })
+    else act.mutate({ action, row })
+  }
   const visibleActions = (row: Row) => (config.rowActions ?? []).filter((a) => can(a.permission) && (a.show?.(row) ?? true))
 
   const meta = list.data?.meta

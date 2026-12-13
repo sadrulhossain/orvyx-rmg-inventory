@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AdjustmentController;
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\BackupController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\BuyerCsvController;
 use App\Http\Controllers\Api\V1\BuyerInvoiceController;
@@ -197,6 +198,11 @@ Route::prefix('v1')->group(function (): void {
         });
         // Submit and cancel need create; approve and reject are checked again inside (stock_counts.approve).
         Route::patch('stock-counts/{stockCount}/status', [StockCountController::class, 'status'])->middleware('can:stock_counts.view');
+        Route::middleware('can:backups.manage')->group(function (): void {
+            Route::get('backups', [BackupController::class, 'index']);
+            Route::post('backups', [BackupController::class, 'store']);
+            Route::post('backups/{name}/verify', [BackupController::class, 'verify']);
+        });
         Route::get('stock/availability', [ReservationController::class, 'availability'])->middleware('can:stock.view');
         Route::get('orders/{order}/reservations', [ReservationController::class, 'index'])->middleware('can:reservations.view');
         Route::post('orders/{order}/reservations', [ReservationController::class, 'store'])->middleware('can:reservations.create');

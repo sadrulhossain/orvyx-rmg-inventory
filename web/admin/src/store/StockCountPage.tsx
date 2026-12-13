@@ -48,7 +48,13 @@ export function StockCountPage() {
   const open = count.status === 'open'
   const reviewing = count.status === 'submitted' && can('stock_counts.approve')
   const differs = (l: Line) => l.variance !== null && Number(l.variance) !== 0
-  const move = (status: string, done: string) => run(() => api.request('PATCH', `/v1/stock-counts/${count.id}/status`, { body: { status, ...(status === 'approved' ? { reasons } : {}) } }), done)
+  const move = (status: string, done: string, reason?: string) => run(() => api.request('PATCH', `/v1/stock-counts/${count.id}/status`, { body: { status, reason, ...(status === 'approved' ? { reasons } : {}) } }), done)
+  /** A rejection needs a reason. */
+  const reject = () => {
+    const reason = window.prompt(`Reason for rejecting ${count.number}:`)?.trim()
+
+    if (reason) void move('rejected', 'Rejected', reason)
+  }
   const save = () =>
     run(
       () => api.request('PUT', `/v1/stock-counts/${count.id}/lines`, { body: { lines: Object.entries(counted).filter(([, v]) => v !== '').map(([line, v]) => ({ id: Number(line), counted_quantity: v })) } }),
@@ -111,7 +117,7 @@ export function StockCountPage() {
         {reviewing && (
           <>
             <IconButton showText variant="primary" icon="check" label="Approve variances" onClick={() => void move('approved', 'Approved. Stock adjusted.')} />
-            <IconButton showText variant="secondary" icon="x" label="Reject" onClick={() => void move('rejected', 'Rejected')} />
+            <IconButton showText variant="secondary" icon="x" label="Reject" onClick={reject} />
           </>
         )}
       </div>

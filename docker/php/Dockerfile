@@ -5,7 +5,7 @@ FROM composer:${COMPOSER_VERSION} AS composer
 FROM php:${PHP_VERSION}-fpm-alpine
 ARG UPLOADS_CONTAINER_PATH
 
-RUN apk add --no-cache git unzip libwebp libjpeg-turbo libpng libpq \
+RUN apk add --no-cache git unzip libwebp libjpeg-turbo libpng libpq postgresql18-client \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS libwebp-dev libjpeg-turbo-dev libpng-dev postgresql-dev \
  && docker-php-ext-configure gd --with-webp --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pcntl \

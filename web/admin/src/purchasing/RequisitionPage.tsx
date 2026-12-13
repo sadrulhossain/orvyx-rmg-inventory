@@ -35,7 +35,13 @@ export function RequisitionPage() {
 
   const r = record.data
   const draft = r.status === 'draft'
-  const move = (status: string, done: string) => void run(() => api.request('PATCH', `/v1/requisitions/${r.id}/status`, { body: { status } }), done)
+  const move = (status: string, done: string, reason?: string) => void run(() => api.request('PATCH', `/v1/requisitions/${r.id}/status`, { body: { status, reason } }), done)
+  /** A rejection needs a reason. */
+  const reject = () => {
+    const reason = window.prompt(`Reason for rejecting ${r.number}:`)?.trim()
+
+    if (reason) move('rejected', 'Rejected', reason)
+  }
 
   async function order() {
     try {
@@ -58,7 +64,7 @@ export function RequisitionPage() {
             {r.status === 'submitted' && can('requisitions.approve') && (
               <>
                 <IconButton showText variant="primary" icon="check" label="Approve" onClick={() => move('approved', 'Approved')} />
-                <IconButton showText variant="secondary" icon="x" label="Reject" onClick={() => move('rejected', 'Rejected')} />
+                <IconButton showText variant="secondary" icon="x" label="Reject" onClick={reject} />
               </>
             )}
             {r.next_statuses.includes('cancelled') && can('requisitions.update') && (

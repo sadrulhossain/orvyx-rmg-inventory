@@ -132,3 +132,9 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - **An approved variance** is posted with `Stock::post('adjustment', ...)` (source: the count line) and needs a reason per line; a negative one is refused if the lot no longer holds it.
 - **Reservations** (`App\Support\Reservations`) are rows per order and material (a lot optional). What is still held is the active quantity minus what the order has had issued, calculated, never stored. They are released when the order closes or is cancelled (`Orders::setStatus`).
 - **Issuing** calls `Reservations::assertIssuable()`: only other orders' reservations block, so an order uses its own first. Lock order is material, then lot (reserve and issue both follow it).
+
+## Approvals and backups (RI8)
+- **Approval rules** live in `App\Support\Approvals`, called from `Documents::move()` for the flows in `Approvals::FLOWS` (requisition, purchase order, adjustment, stock count). Nobody approves their own request; a rejection needs `reason`; an amount above `approval_<flow>_limit` (paisa) needs the `approval_<flow>_role` role. A new governed flow is added to `FLOWS`, gets its two settings, and a case in `Approvals::amount()`.
+- **Every step** is a row in `approval_steps` (append-only) and an audit entry `approval.requested|approved|rejected`.
+- **Backups** are `App\Support\Backups` (`backup:run`, `backup:verify`, the Backups page); the folder is `BACKUP_PATH` (config/backup.php), retention is the `backup_retention_days` setting. Shell steps pass values through the environment, never spliced into the command text.
+- **A Pest test that needs another connection to see its data** (pg_dump) calls `DB::commit()`; the next test then rebuilds the database.

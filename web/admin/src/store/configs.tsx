@@ -18,7 +18,7 @@ const open = (path: string, text: unknown) => (
     {String(text)}
   </Link>
 )
-const decide = (id: unknown, status: string) => api.request('PATCH', `/v1/adjustments/${id}/status`, { body: { status } })
+const decide = (id: unknown, status: string, reason?: string) => api.request('PATCH', `/v1/adjustments/${id}/status`, { body: { status, reason } })
 
 /** Read-only: a movement is never edited, only followed by another one. */
 export const ledger: CrudConfig = {
@@ -179,7 +179,7 @@ export const store: CrudConfig[] = [
     filters: [{ name: 'status', label: 'Status', options: ADJUSTMENT_STATUSES }],
     rowActions: [
       { label: 'Approve', icon: 'check', permission: 'adjustments.approve', show: (r) => r.status === 'submitted', confirm: (r) => `Approve ${r.number}? Stock changes at once.`, run: (r) => decide(r.id, 'approved'), done: 'Approved' },
-      { label: 'Reject', icon: 'x', permission: 'adjustments.approve', show: (r) => r.status === 'submitted', confirm: (r) => `Reject ${r.number}?`, run: (r) => decide(r.id, 'rejected'), done: 'Rejected' },
+      { label: 'Reject', icon: 'x', permission: 'adjustments.approve', show: (r) => r.status === 'submitted', reason: (r) => `Reason for rejecting ${r.number}:`, run: (r, reason) => decide(r.id, 'rejected', reason), done: 'Rejected' },
     ],
     columns: [
       { key: 'number', header: 'Adjustment', sortable: true },

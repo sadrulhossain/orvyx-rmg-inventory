@@ -62,6 +62,25 @@ export const settings: SingletonConfig = {
         { name: 'email', label: 'Email' },
       ],
     },
+    {
+      id: 'approvals',
+      label: 'Approvals',
+      fields: [
+        ...(['requisition', 'purchase_order', 'adjustment', 'stock_count'] as const).flatMap((kind) => {
+          const name = { requisition: 'Requisitions', purchase_order: 'Purchase orders', adjustment: 'Stock adjustments', stock_count: 'Stock-count variances' }[kind]
+
+          return [
+            { name: `approval_${kind}_limit`, label: `${name}: limit in paisa`, hint: 'Above this amount the senior role must approve (100 paisa = 1 taka). Leave empty for no limit.' },
+            { name: `approval_${kind}_role`, label: `${name}: senior role`, hint: 'The role name, for example general_manager.' },
+          ]
+        }),
+      ],
+    },
+    {
+      id: 'backups',
+      label: 'Backups',
+      fields: [{ name: 'backup_retention_days', label: 'Days to keep backups', required: true, hint: 'Older backups are removed each time a backup is made.' }],
+    },
   ],
 }
 

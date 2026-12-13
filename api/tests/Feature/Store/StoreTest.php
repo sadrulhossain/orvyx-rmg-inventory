@@ -145,7 +145,7 @@ it('moves stock between locations and changes it by adjustment only on approval'
     $this->patchJson("/api/v1/adjustments/{$first}/status", ['status' => 'approved'])->assertOk();
     // Only 26 are left on that rack.
     $this->patchJson("/api/v1/adjustments/{$second}/status", ['status' => 'approved'])->assertUnprocessable();
-    $this->patchJson("/api/v1/adjustments/{$second}/status", ['status' => 'rejected'])->assertOk();
+    $this->patchJson("/api/v1/adjustments/{$second}/status", ['status' => 'rejected', 'reason' => 'Entered twice'])->assertOk();
 
     expect(StockEntry::query()->sum('quantity'))->toBe('96.0000');
 });

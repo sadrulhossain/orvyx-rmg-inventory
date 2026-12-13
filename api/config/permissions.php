@@ -218,6 +218,9 @@ return [
         'reports' => [
             'view' => 'View stock reports',
         ],
+        'backups' => [
+            'manage' => 'Make, list and verify backups',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -229,7 +232,7 @@ return [
     'grants' => [
         // Administrator
         'admin' => [
-            'dashboard.view',
+            'dashboard.view', 'backups.manage',
             'users.view', 'users.create', 'users.update', 'users.delete',
             'roles.view', 'roles.create', 'roles.update', 'roles.delete',
             'menus.view', 'menus.update',
