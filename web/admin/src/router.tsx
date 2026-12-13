@@ -26,6 +26,7 @@ import { RequisitionPage } from './purchasing/RequisitionPage'
 import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
 import { LedgerPage, StockPage } from './store/configs'
+import { BackupsPage } from './pages/Backups'
 import { IssuePage } from './store/IssuePage'
 import { AvailabilityPage } from './store/AvailabilityPage'
 import { IssueRequestPage } from './store/IssueRequestPage'
@@ -50,6 +51,7 @@ const records: [path: string, permission: string, Page: ComponentType][] = [
   ['stock-counts', 'stock_counts.view', StockCountsPage],
   ['stock-counts/:id', 'stock_counts.view', StockCountPage],
   ['availability', 'stock.view', AvailabilityPage],
+  ['backups', 'backups.manage', BackupsPage],
   ['payments/new', 'payments.create', NewPaymentPage],
   ['payments/:id', 'payments.view', PaymentPage],
   ['ageing', 'payments.reports', AgeingPage],

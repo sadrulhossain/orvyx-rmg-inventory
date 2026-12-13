@@ -8,7 +8,7 @@ FROM composer:${COMPOSER_VERSION} AS composer
 FROM php:${PHP_VERSION}-fpm-alpine
 ARG UPLOADS_CONTAINER_PATH=/var/www/uploads
 
-RUN apk add --no-cache unzip libwebp libjpeg-turbo libpng libpq \
+RUN apk add --no-cache unzip libwebp libjpeg-turbo libpng libpq postgresql18-client \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS libwebp-dev libjpeg-turbo-dev libpng-dev postgresql-dev \
  && docker-php-ext-configure gd --with-webp --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pcntl \
@@ -25,8 +25,8 @@ RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --pr
 COPY api/ ./
 RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction \
  && rm -f /usr/bin/composer \
- && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs ${UPLOADS_CONTAINER_PATH} \
- && chown -R www-data:www-data storage bootstrap/cache ${UPLOADS_CONTAINER_PATH}
+ && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs ${UPLOADS_CONTAINER_PATH} /var/backups/orvyx \
+ && chown -R www-data:www-data storage bootstrap/cache ${UPLOADS_CONTAINER_PATH} /var/backups/orvyx
 
 COPY docker/prod/php-start.sh /usr/local/bin/php-start.sh
 RUN chmod +x /usr/local/bin/php-start.sh

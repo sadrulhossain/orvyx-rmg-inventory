@@ -42,6 +42,7 @@ Template: `.env.prod.example`.
 | TLS_CERT_DIR | nginx | host directory with `fullchain.pem` and `privkey.pem`, mounted read-only; one certificate for the three names |
 | POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD | postgres, php* | passwords required; the database is not published |
 | UPLOADS_CONTAINER_PATH / UPLOADS_MAX_MB | php*, nginx | uploads volume mount path (same in all three) and size limit |
+| BACKUP_PATH | php* | fixed to `/var/backups/orvyx` (the `backups-data` volume) in production; in dev it defaults to `storage/app/backups`. Written by `php artisan backup:run` and the Backups page; not part of `scripts/backup.sh` (copy it off the server) |
 | SUPERADMIN_NAME / SUPERADMIN_EMAIL / SUPERADMIN_PASSWORD | php* | read by the seeder; email and password required |
 | OAUTH_ADMIN_CLIENT_ID | php*, nginx build | public PKCE client id, baked into the admin build; the redirect URI is derived (`https://admin.<domain>/auth/callback`) |
 | MAIL_MAILER / MAIL_HOST / MAIL_PORT / MAIL_SCHEME / MAIL_USERNAME / MAIL_PASSWORD / MAIL_FROM_ADDRESS | php* | outgoing mail (`MAIL_MAILER=log` writes to the log instead of sending) |

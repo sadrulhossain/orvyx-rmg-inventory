@@ -803,6 +803,305 @@
                 }
             }
         },
+        "/v1/backups": {
+            "get": {
+                "operationId": "backup.index",
+                "summary": "List backups, newest first, with the stock figures each was made at",
+                "tags": [
+                    "Backup"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "backup.store",
+                "summary": "Make a backup now (database dump and files); older backups past the retention setting are removed",
+                "tags": [
+                    "Backup"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "database": {
+                                                    "type": "string"
+                                                },
+                                                "files": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "figures": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "entries": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "string"
+                                                        },
+                                                        "balances": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "entries",
+                                                        "total",
+                                                        "balances"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "created_at",
+                                                "database",
+                                                "files",
+                                                "figures"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "const": "backup_failed"
+                                                },
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/backups/{name}/verify": {
+            "post": {
+                "operationId": "backup.verify",
+                "summary": "Verify a backup: checksums, then a test restore into a scratch database compared with the figures taken at backup",
+                "tags": [
+                    "Backup"
+                ],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "ok": {
+                                                    "type": "boolean"
+                                                },
+                                                "checks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "check": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "ok": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "detail": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "matches",
+                                                                            "missing or changed"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "check",
+                                                                    "ok",
+                                                                    "detail"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "check": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "ok": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "detail": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "check",
+                                                                    "ok",
+                                                                    "detail"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "check": {
+                                                                        "type": "string",
+                                                                        "const": "Test restore into a scratch database"
+                                                                    },
+                                                                    "ok": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "detail": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "check",
+                                                                    "ok",
+                                                                    "detail"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "ok",
+                                                "checks"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "const": "not_found"
+                                                },
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "code",
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/buyers/options": {
             "get": {
                 "operationId": "buyer.options",
@@ -19885,6 +20184,67 @@
                         ],
                         "format": "email",
                         "maxLength": 255
+                    },
+                    "approval_requisition_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999999
+                    },
+                    "approval_requisition_role": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approval_purchase_order_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999999
+                    },
+                    "approval_purchase_order_role": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approval_adjustment_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999999
+                    },
+                    "approval_adjustment_role": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approval_stock_count_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999999
+                    },
+                    "approval_stock_count_role": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "backup_retention_days": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
                     }
                 },
                 "title": "UpdateSettingRequest"

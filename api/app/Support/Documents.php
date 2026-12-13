@@ -38,12 +38,26 @@ final class Documents
             throw ValidationException::withMessages(['status' => "A {$from} document cannot be moved to {$to}."]);
         }
 
-        if (in_array($to, ['approved', 'rejected'], true)) {
+        $decision = in_array($to, ['approved', 'rejected'], true);
+        $governed = Approvals::governs($flow);
+
+        if ($decision) {
             Gate::authorize("{$module}.approve");
+
+            if ($governed) {
+                Approvals::assertMay($document, $flow, $to);
+            }
+
             $document->forceFill(['decided_by' => Auth::id(), 'decided_at' => now()]);
         }
 
         $document->forceFill(['status' => $to])->save();
+
+        if ($governed && $to === 'submitted') {
+            Approvals::requested($document, $flow);
+        } elseif ($governed && $decision) {
+            Approvals::decided($document, $flow, $to);
+        }
     }
 
     /** Notifies everyone who may approve this kind of document. */

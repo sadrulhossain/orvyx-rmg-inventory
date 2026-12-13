@@ -156,7 +156,7 @@ it('posts nothing for a line that matches the ledger and lets a count be rejecte
     $this->putJson("/api/v1/stock-counts/{$other->json('data.id')}/lines", ['lines' => [['id' => $other->json('data.lines.0.id'), 'counted_quantity' => '10']]])->assertOk();
     $this->patchJson("/api/v1/stock-counts/{$other->json('data.id')}/status", ['status' => 'submitted'])->assertOk();
     ($this->as)('store_manager');
-    $this->patchJson("/api/v1/stock-counts/{$other->json('data.id')}/status", ['status' => 'rejected'])->assertOk();
+    $this->patchJson("/api/v1/stock-counts/{$other->json('data.id')}/status", ['status' => 'rejected', 'reason' => 'Counted wrong shelf'])->assertOk();
     expect(($this->balance)($lot))->toEqual('100.0000');
 });
 
