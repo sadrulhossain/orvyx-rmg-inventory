@@ -20,8 +20,8 @@ Stored on a volume shared by php, php-queue and nginx, with random server-side n
 ## 006 — Frontend: one pnpm workspace, source-only packages
 `@orvyx/tokens` (Tailwind 4 theme), `@orvyx/api-types` (generated from `packages/api-types/openapi.json`) and `@orvyx/api-client` are used by `web/admin`. Shared versions live in the workspace catalog.
 
-## 007 — phpseclib 4.0.3 overrides Passport's 4.0.1 pin
-2026-11-12. `laravel/passport` 13.11.0 requires 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt. `api/composer.json` requires `"4.0.3 as 4.0.1"`. Drop the alias when Passport allows 4.0.3.
+## 007 — phpseclib 4.0.4 overrides Passport's 4.0.1 pin
+2026-11-12. `laravel/passport` 13.11.0 requires 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt. `api/composer.json` requires `"4.0.4 as 4.0.1"` (raised from 4.0.3 on 2026-12-14 for two high advisories). Drop the alias when Passport allows 4.0.4.
 
 ## 008 — Seeding never undoes client changes
 2026-12-07. Default roles are created on first install; a permission is granted to them only when it is first synced. Menu rows are found by a stable `key`; title, order, place, icon and visibility are never overwritten.

@@ -28,26 +28,20 @@ Gates (part of `sh scripts/check.sh`): `php artisan security:routes`, `composer 
 - Backups (`backups.manage`, administrator only): the folder name is matched against `YYYYMMDD-HHMMSS` before any path is built, so a name cannot reach another folder; database name, host and password go to `pg_dump` and `psql` through the process environment, never into the command text. Backup folders are created `0700`.
 - A backup holds every record, including password hashes and uploads: keep the `backups-data` volume and any off-server copy as private as the database. The dump is not encrypted.
 
-## Gate results (2026-12-14, after RI8, `main` at the RI8 merge)
+## Gate results (2026-12-14, after RI8)
 
-| Gate | Result |
-|------|--------|
-| `php artisan security:routes` | pass: every authenticated route has a permission or policy check |
-| `sh scripts/check-secrets.sh` | pass |
-| `node scripts/check-floors.mjs` | pass (17 floors checked) |
-| `composer audit` | **fail: 10 advisories in 3 packages, listed below** |
+All of `sh scripts/check.sh` passes: `php artisan security:routes` (every authenticated route has a permission or policy check), `composer audit` (no advisories), `sh scripts/check-secrets.sh` and `node scripts/check-floors.mjs` (17 floors).
 
-| Package (locked) | Fixed in | Advisories |
-|------------------|----------|------------|
-| laravel/framework 13.45.0 | 13.46.0 | 6 medium: operator injection in two-argument `whereRelation()` / `wherePivot()`; `X-Forwarded-Prefix` accepted from trusted proxies (URL and Vite tag injection); memory exhaustion in validation messages with wildcard placeholders; open-redirect bypass in `enforceSameOrigin()` |
-| lcobucci/jwt 5.6.1 | 5.7.0 | 1 medium: ECDSA `verify()` throws on some correctly sized signatures |
-| phpseclib/phpseclib 4.0.3 | 4.0.4 | 2 high: ChaCha20-Poly1305 tag check skipped on the libsodium engine; unbounded PBES2/PBKDF2 key length (DoS). 1 medium: SSH2 `ping()` replays credentials |
+The first run on `main` at the RI8 merge failed `composer audit` with 10 advisories in three packages. They were fixed the same day by raising each to its fixed version (`docs/VERSIONS.md`, DECISIONS 007):
 
-Checked in this code base: nothing in `app`, `routes` or `database` calls `whereRelation()` or `wherePivot()`; nothing calls phpseclib directly (it arrives through Passport); the OAuth signing key is RSA, so the ECDSA advisory in lcobucci/jwt does not apply to it. Not checked: whether the `X-Forwarded-Prefix` advisories can be reached through the proxy setup (the API trusts `TRUSTED_PROXY_CIDR`). Treat all ten as open until the packages are raised; the gate stays red until then (a deliberate bump in `docs/VERSIONS.md`, and DECISIONS 007 for phpseclib).
+| Package | From | To | Advisories |
+|---------|------|----|------------|
+| laravel/framework | 13.45.0 | 13.46.0 | 6 medium: operator injection in two-argument `whereRelation()` / `wherePivot()`; `X-Forwarded-Prefix` accepted from trusted proxies (URL and Vite tag injection); memory exhaustion in validation messages with wildcard placeholders; open-redirect bypass in `enforceSameOrigin()` |
+| lcobucci/jwt | 5.6.1 | 5.7.0 | 1 medium: ECDSA `verify()` throws on some correctly sized signatures |
+| phpseclib/phpseclib | 4.0.3 | 4.0.4 | 2 high: ChaCha20-Poly1305 tag check skipped on the libsodium engine; unbounded PBES2/PBKDF2 key length (DoS). 1 medium: SSH2 `ping()` replays credentials |
 
 ## Open
 
-- Raise laravel/framework, lcobucci/jwt and phpseclib to the fixed versions above, update `docs/VERSIONS.md`, and re-run `sh scripts/check.sh`.
 - The audit log has no purge; plan disk for it.
 - Image scans (Trivy) have not been run for this application; do so before the first release.
 - Backups are not encrypted and live on the same host as the database; copy them off the server.
