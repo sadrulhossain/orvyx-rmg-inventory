@@ -9,6 +9,9 @@ export const INSPECTION_RESULTS = options({ passed: 'Passed', failed: 'Failed', 
 export const OWNERSHIP = options({ own: 'Own', buyer_nominated: 'Buyer-nominated', free_issue: 'Free issue' })
 export const DIVISIONS = options({ fabric: 'Fabric', trims: 'Trims and accessories', packing: 'Packing materials', finished_goods: 'Finished goods', scrap: 'Scrap and leftovers' })
 
+/** Keys of `currencies` in the API's config/inventory.php. */
+export const CURRENCIES = ['BDT', 'USD', 'EUR', 'CNY', 'INR'].map((value) => ({ value, label: value }))
+
 export const labelOf = (list: { value: string; label: string }[], value: unknown) => list.find((o) => o.value === value)?.label ?? String(value ?? '')
 
 /** "1250.5" taka -> 125050 paisa, without floating point. Anything else is returned as typed, so the API refuses it. */

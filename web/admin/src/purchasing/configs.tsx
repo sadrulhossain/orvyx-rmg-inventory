@@ -4,7 +4,7 @@ import { CrudPage, type CrudConfig, type CrudField, type Row } from '../componen
 import { Icon } from '../components/Icon'
 import { INVOICE_STATUSES } from '../accounts/data'
 import { today, type Option } from '../merch/data'
-import { DELIVERY_STATUSES, DIVISIONS, fromPaisa, INSPECTION_RESULTS, labelOf, money, OWNERSHIP, PO_STATUSES, qty, REQUISITION_STATUSES, toPaisa } from './data'
+import { CURRENCIES, DELIVERY_STATUSES, DIVISIONS, fromPaisa, INSPECTION_RESULTS, labelOf, money, OWNERSHIP, PO_STATUSES, qty, REQUISITION_STATUSES, toPaisa } from './data'
 
 const optionsFrom = (resource: string) => ({ endpoint: `/v1/${resource}/options`, map: (o: Option) => ({ value: o.id, label: o.label }) })
 const pick = (name: string, label: string, resource: string, required = true): CrudField => ({ name, label, type: 'select', required, optionsFrom: optionsFrom(resource) })
@@ -69,6 +69,8 @@ export const purchasing: CrudConfig[] = [
       { name: 'order_date', label: 'Order date', type: 'date', required: true, initial: today() },
       { name: 'expected_date', label: 'Expected delivery', type: 'date' },
       { name: 'ownership', label: 'Ownership', type: 'select', required: true, initial: 'own', options: OWNERSHIP.filter((o) => o.value !== 'free_issue') },
+      { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
+      { name: 'payment_terms_days', label: 'Payment terms (days)', type: 'number' },
       { name: 'note', label: 'Note', type: 'textarea' },
     ],
   },
@@ -110,6 +112,7 @@ export const purchasing: CrudConfig[] = [
       { key: 'supplier', header: 'Supplier' },
       { key: 'invoice_date', header: 'Date', sortable: true },
       { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount) },
+      { key: 'currency', header: 'Currency' },
       { key: 'due_date', header: 'Due', sortable: true },
       { key: 'balance', header: 'To be paid', render: (r) => money(r.balance) },
       { key: 'status', header: 'Payment', render: (r) => labelOf(INVOICE_STATUSES, r.status) },
@@ -120,10 +123,12 @@ export const purchasing: CrudConfig[] = [
       { name: 'number', label: 'Invoice number', required: true },
       { name: 'invoice_date', label: 'Invoice date', type: 'date', required: true, initial: today() },
       { name: 'due_date', label: 'Due date', type: 'date' },
-      { name: 'amount', label: 'Amount (৳)', required: true },
+      { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
+      { name: 'amount', label: 'Amount, tax included', required: true },
+      { name: 'tax_amount', label: 'Tax in the amount', initial: '0.00' },
     ],
-    toForm: (r) => ({ ...r, amount: fromPaisa(r.amount) }),
-    toPayload: (body) => ({ ...body, amount: toPaisa(body.amount) }),
+    toForm: (r) => ({ ...r, amount: fromPaisa(r.amount), tax_amount: fromPaisa(r.tax_amount) }),
+    toPayload: (body) => ({ ...body, amount: toPaisa(body.amount), tax_amount: toPaisa(body.tax_amount) }),
   },
   {
     key: 'lots',
