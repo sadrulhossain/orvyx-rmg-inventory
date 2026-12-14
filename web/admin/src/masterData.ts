@@ -1,4 +1,5 @@
 import type { CrudConfig, CrudField } from './components/CrudPage'
+import { CURRENCIES, fromPaisa, toPaisa } from './purchasing/data'
 
 type Option = { id: number; label: string }
 
@@ -20,7 +21,20 @@ const activeFilter = { name: 'active', label: 'Active', options: [{ value: 'yes'
 const activeField: CrudField = { name: 'active', label: 'Active', type: 'checkbox', initial: true }
 const activeColumn = { key: 'active', header: 'Active', render: (r: Record<string, unknown>) => (r.active ? 'Yes' : 'No') }
 
+type Contact = { name: string; role: string | null; phone: string | null; email: string | null }
+
+/** Lines of "name | role | phone | email" to the API's contact list; blank lines are skipped. */
+export function parseContacts(text: unknown): Contact[] {
+  return String(text ?? '')
+    .split('\n')
+    .map((line) => line.split('|').map((p) => p.trim()))
+    .filter((p) => p[0])
+    .map(([name, role, phone, email]) => ({ name, role: role || null, phone: phone || null, email: email || null }))
+}
+
 function party(key: 'buyers' | 'suppliers', title: string, noun: string, extra: Partial<CrudConfig> = {}): CrudConfig {
+  const { fields: more = [], ...rest } = extra
+
   return {
     key,
     path: `/${key}`,
@@ -48,8 +62,9 @@ function party(key: 'buyers' | 'suppliers', title: string, noun: string, extra: 
       { name: 'email', label: 'Email' },
       { name: 'address', label: 'Address', type: 'textarea' },
       activeField,
+      ...more,
     ],
-    ...extra,
+    ...rest,
   }
 }
 
@@ -96,7 +111,28 @@ export const masterData: CrudConfig[] = [
       activeField,
     ],
   },
-  party('suppliers', 'Suppliers', 'Supplier', { attachments: 'supplier' }),
+  party('suppliers', 'Suppliers', 'Supplier', {
+    attachments: 'supplier',
+    fields: [
+      { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
+      { name: 'payment_terms_days', label: 'Payment terms (days)', type: 'number' },
+      { name: 'lead_time_days', label: 'Lead time (days)', type: 'number' },
+      { name: 'tax_number', label: 'Tax or BIN number' },
+      { name: 'credit_limit', label: 'Credit limit (৳)' },
+      { name: 'bank_details', label: 'Bank details', type: 'textarea' },
+      { name: 'contacts_text', label: 'Other contacts', type: 'textarea', hint: 'One per line: name | role | phone | email' },
+    ],
+    toForm: (r) => ({
+      ...r,
+      credit_limit: r.credit_limit == null ? '' : fromPaisa(r.credit_limit),
+      contacts_text: ((r.contacts ?? []) as Contact[]).map((c) => [c.name, c.role, c.phone, c.email].map((v) => v ?? '').join(' | ').replace(/( \| )+$/, '')).join('\n'),
+    }),
+    toPayload: ({ contacts_text, credit_limit, ...body }) => ({
+      ...body,
+      credit_limit: credit_limit == null ? null : toPaisa(credit_limit),
+      contacts: parseContacts(contacts_text),
+    }),
+  }),
   lookup(
     'supplier_materials',
     'Supplier catalogue',

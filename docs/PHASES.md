@@ -15,5 +15,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RI7 | Stock count and stock reserved per order | 1 | `feature/phase-ri7-stock-count-reservation` |
 | [x] | RI8 | Approval workflow, backup and restore tools | 1 | `feature/phase-ri8-approvals-backup-restore` |
 | [x] | RI9 | Data rule: supplier terms and contacts, cost on ledger entries, invoice terms | 1.5 | `feature/phase-ri9-data-rule-extension-fields` |
+| [x] | RI10 | Admin screens for supplier terms and contacts, currency and tax on orders and invoices | 0.5 | `feature/phase-ri10-admin-supplier-fields` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

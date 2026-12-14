@@ -19,6 +19,8 @@ interface PurchaseOrder {
   order: string | null
   order_date: string
   expected_date: string | null
+  currency: string
+  payment_terms_days: number | null
   ownership: string
   note: string | null
   status: string
@@ -72,6 +74,8 @@ export function PurchaseOrderPage() {
       >
         {po.supplier} · ordered {po.order_date}
         {po.expected_date ? ` · expected ${po.expected_date}` : ''}
+        {po.currency !== 'BDT' ? ` · ${po.currency}` : ''}
+        {po.payment_terms_days != null ? ` · ${po.payment_terms_days} days terms` : ''}
         {po.order ? ` · for order ${po.order}` : ''}
         {po.requisition && (
           <>
