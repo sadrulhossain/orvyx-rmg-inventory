@@ -13,6 +13,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class SupplierController extends Controller
@@ -39,23 +41,36 @@ class SupplierController extends Controller
     {
         Gate::authorize('view', $supplier);
 
-        return new SupplierResource($supplier);
+        return new SupplierResource($supplier->load('contacts'));
     }
 
     /** Create a supplier */
     public function store(StoreSupplierRequest $request): SupplierResource
     {
-        $supplier = Supplier::query()->create($request->validated());
+        $data = $request->validated();
+        $supplier = DB::transaction(function () use ($data) {
+            $supplier = Supplier::query()->create(Arr::except($data, 'contacts'));
+            $supplier->contacts()->createMany($data['contacts'] ?? []);
 
-        return new SupplierResource($supplier->refresh());
+            return $supplier;
+        });
+
+        return new SupplierResource($supplier->refresh()->load('contacts'));
     }
 
     /** Update a supplier */
     public function update(UpdateSupplierRequest $request, Supplier $supplier): SupplierResource
     {
-        $supplier->update($request->validated());
+        $data = $request->validated();
+        DB::transaction(function () use ($supplier, $data) {
+            $supplier->update(Arr::except($data, 'contacts'));
+            if (array_key_exists('contacts', $data)) {
+                $supplier->contacts()->delete();
+                $supplier->contacts()->createMany($data['contacts']);
+            }
+        });
 
-        return new SupplierResource($supplier->refresh());
+        return new SupplierResource($supplier->refresh()->load('contacts'));
     }
 
     /** Delete a supplier */

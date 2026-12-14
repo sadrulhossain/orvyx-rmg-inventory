@@ -15,6 +15,7 @@ return [
 
     // Money is stored as integer paisa. Business dates are read in this timezone.
     'currency' => ['code' => 'BDT', 'symbol' => '৳', 'minor_units' => 100],
+    'currencies' => ['BDT', 'USD', 'EUR', 'CNY', 'INR'],
     'timezone' => 'Asia/Dhaka',
 
     // Quantities are exact decimals with this many places.

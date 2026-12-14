@@ -28,6 +28,8 @@ class PurchaseOrderResource extends JsonResource
             'order_date' => $this->order_date->toDateString(),
             'expected_date' => $this->expected_date?->toDateString(),
             'ownership' => $this->ownership,
+            'currency' => $this->currency,
+            'payment_terms_days' => $this->payment_terms_days,
             'note' => $this->note,
             'status' => $this->getAttribute('status'),
             'next_statuses' => Documents::next('purchase_order', (string) $this->getAttribute('status')),

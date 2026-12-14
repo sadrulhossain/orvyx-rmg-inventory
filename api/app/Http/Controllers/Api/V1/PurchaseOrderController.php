@@ -109,6 +109,8 @@ class PurchaseOrderController extends Controller
             'expected_date' => ['nullable', 'date_format:Y-m-d'],
             'ownership' => ['sometimes', Rule::in(['own', 'buyer_nominated'])],
             'note' => ['nullable', 'string', 'max:500'],
+            'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
+            'payment_terms_days' => ['nullable', 'integer', 'between:0,365'],
         ];
     }
 }

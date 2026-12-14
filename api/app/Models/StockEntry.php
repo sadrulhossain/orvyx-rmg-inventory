@@ -14,7 +14,7 @@ use LogicException;
  *
  * @property Carbon $entry_date
  */
-#[Fillable(['type', 'lot_id', 'location_id', 'material_id', 'order_id', 'ownership', 'quantity', 'entry_date', 'source_type', 'source_id', 'created_by'])]
+#[Fillable(['type', 'lot_id', 'location_id', 'material_id', 'order_id', 'ownership', 'quantity', 'entry_date', 'source_type', 'source_id', 'unit_cost', 'created_by'])]
 class StockEntry extends Model
 {
     public const UPDATED_AT = null;
