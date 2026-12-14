@@ -14,10 +14,10 @@ export function blank(fields: CrudField[]): Record<string, unknown> {
 
 /** Field values sent to the API: only configured fields, `''` for optional text becomes null. */
 export function payload(fields: CrudField[], values: Record<string, unknown>): Record<string, unknown> {
-  const entries = fields.map((f) => ({ n: f.name, v: values[f.name] === '' ? null : values[f.name], type: f.type }))
+  const entries = fields.map((f) => ({ n: f.name, v: values[f.name] === '' ? null : values[f.name], type: f.type, clearable: f.clearable }))
 
   // A blank number is left out: the API takes absent, not null, for those.
-  return Object.fromEntries(entries.filter((e) => !(e.type === 'number' && e.v === null)).map((e) => [e.n, e.v]))
+  return Object.fromEntries(entries.filter((e) => !(e.type === 'number' && e.v === null && !e.clearable)).map((e) => [e.n, e.v]))
 }
 
 /** First message per field from a 422 response; empty for any other error. */

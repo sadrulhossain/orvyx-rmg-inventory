@@ -46,6 +46,8 @@ export interface CrudField {
   optionsFrom?: { endpoint: string; map: (item: never) => FieldOption; /** Keeps only some of the fetched items. */ filter?: (item: never) => boolean }
   /** Field is shown (and sent) only when this returns true; `row` is null on create. */
   when?: (values: Record<string, unknown>, row: Row | null) => boolean
+  /** A number field that may be emptied: a blank value is sent as null instead of being left out. */
+  clearable?: boolean
   /** Starting value on create. */
   initial?: unknown
 }

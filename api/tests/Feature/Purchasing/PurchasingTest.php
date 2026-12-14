@@ -133,3 +133,32 @@ it('never changes the stock ledger', function (): void {
     expect(fn () => $entry->delete())->toThrow(LogicException::class)
         ->and(fn () => DB::table('stock_entries')->where('id', $entry->id)->update(['quantity' => 1]))->toThrow(QueryException::class);
 });
+
+it('asks for an exchange rate on a foreign-currency order and stores stock in BDT', function (): void {
+    ($this->as)('purchase_officer');
+    $base = ['supplier_id' => $this->supplier->id, 'order_date' => '2026-12-07', 'currency' => 'USD'];
+    $this->postJson('/api/v1/purchase-orders', $base)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['exchange_rate']]]);
+
+    $id = $this->postJson('/api/v1/purchase-orders', [...$base, 'exchange_rate' => '120'])->assertCreated()->json('data.id');
+    $line = $this->putJson("/api/v1/purchase-orders/{$id}/lines", ['lines' => [['material_id' => $this->material->id, 'quantity' => '10', 'unit_price' => 125]]])->json('data.lines.0.id');
+    $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'submitted'])->assertOk();
+    ($this->as)('general_manager');
+    $this->patchJson("/api/v1/purchase-orders/{$id}/status", ['status' => 'approved'])->assertOk();
+    ($this->as)('storekeeper');
+    $delivery = ($this->checkIn)($id, [['purchase_order_line_id' => $line, 'quantity' => '10']])->assertCreated()->json('data.id');
+    ($this->as)('store_manager');
+    $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertOk();
+
+    expect(Lot::query()->first()->unit_price)->toBe(15000)
+        ->and(StockEntry::query()->first()->unit_cost)->toBe(15000);
+});
+
+it('keeps a BDT order priced as entered', function (): void {
+    [$order, $line] = ($this->approvedOrder)();
+    ($this->as)('storekeeper');
+    $delivery = ($this->checkIn)($order, [['purchase_order_line_id' => $line, 'quantity' => '5']])->assertCreated()->json('data.id');
+    ($this->as)('store_manager');
+    $this->patchJson("/api/v1/deliveries/{$delivery}/status", ['status' => 'approved'])->assertOk();
+
+    expect(Lot::query()->first()->unit_price)->toBe(125);
+});

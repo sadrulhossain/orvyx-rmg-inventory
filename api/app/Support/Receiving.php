@@ -191,6 +191,14 @@ final class Receiving
             ]);
     }
 
+    /** The line's price in paisa of BDT: stock and its value are always BDT, whatever currency the order is in. */
+    private static function takaPrice(DeliveryLine $line, ?PurchaseOrder $order): int
+    {
+        $price = (int) ($line->purchaseOrderLine->unit_price ?? 0);
+
+        return $order === null || $order->currency === 'BDT' ? $price : (int) round($price * (float) $order->exchange_rate);
+    }
+
     private static function receive(Delivery $delivery, ?PurchaseOrder $order, DeliveryLine $line): void
     {
         if (! preg_match('/[1-9]/', (string) $line->quantity)) {
@@ -207,7 +215,7 @@ final class Receiving
             'shade_lot' => $line->shade_lot,
             'certification_id' => $line->certification_id,
             'certificate_number' => $line->certificate_number,
-            'unit_price' => $line->purchaseOrderLine->unit_price ?? 0,
+            'unit_price' => self::takaPrice($line, $order),
             'received_date' => $delivery->received_date->toDateString(),
         ]);
 

@@ -14,3 +14,15 @@ describe('parseContacts', () => {
     expect(parseContacts(undefined)).toEqual([])
   })
 })
+
+describe('payload', () => {
+  it('sends a cleared clearable number as null and leaves out another blank number', async () => {
+    const { payload } = await import('./lib/crud')
+    const fields = [
+      { name: 'a', label: 'A', type: 'number' as const, clearable: true },
+      { name: 'b', label: 'B', type: 'number' as const },
+    ]
+
+    expect(payload(fields, { a: '', b: '' })).toEqual({ a: null })
+  })
+})

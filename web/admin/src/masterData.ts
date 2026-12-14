@@ -115,8 +115,8 @@ export const masterData: CrudConfig[] = [
     attachments: 'supplier',
     fields: [
       { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
-      { name: 'payment_terms_days', label: 'Payment terms (days)', type: 'number' },
-      { name: 'lead_time_days', label: 'Lead time (days)', type: 'number' },
+      { name: 'payment_terms_days', label: 'Payment terms (days)', type: 'number', clearable: true },
+      { name: 'lead_time_days', label: 'Lead time (days)', type: 'number', clearable: true },
       { name: 'tax_number', label: 'Tax or BIN number' },
       { name: 'credit_limit', label: 'Credit limit (৳)' },
       { name: 'bank_details', label: 'Bank details', type: 'textarea' },
