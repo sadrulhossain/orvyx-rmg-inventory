@@ -110,6 +110,7 @@ class PurchaseOrderController extends Controller
             'ownership' => ['sometimes', Rule::in(['own', 'buyer_nominated'])],
             'note' => ['nullable', 'string', 'max:500'],
             'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
+            'exchange_rate' => [Rule::requiredIf(fn () => request()->input('currency', 'BDT') !== 'BDT'), 'nullable', 'numeric', 'gt:0', 'max:100000'],
             'payment_terms_days' => ['nullable', 'integer', 'between:0,365'],
         ];
     }

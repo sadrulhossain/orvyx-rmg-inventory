@@ -10,6 +10,8 @@ describe('money and quantities', () => {
     expect(fromPaisa(125005)).toBe('1250.05')
     expect(money(123456789)).toBe('৳1,234,567.89')
     expect(money(-100000)).toBe('-৳1,000.00')
+    expect(money(125000, 'USD')).toBe('$1,250.00')
+    expect(money(-100, 'EUR')).toBe('-€1.00')
     expect(money(-5)).toBe('-৳0.05')
   })
 

@@ -68,8 +68,8 @@ export const accounts: CrudConfig[] = [
       { key: 'order', header: 'Order' },
       { key: 'invoice_date', header: 'Date', sortable: true },
       { key: 'due_date', header: 'Due', sortable: true },
-      { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount) },
-      { key: 'balance', header: 'To be paid', render: (r) => money(r.balance) },
+      { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount, String(r.currency ?? 'BDT')) },
+      { key: 'balance', header: 'To be paid', render: (r) => money(r.balance, String(r.currency ?? 'BDT')) },
       { key: 'status', header: 'Status', render: (r) => labelOf(INVOICE_STATUSES, r.status) },
     ],
     fields: [

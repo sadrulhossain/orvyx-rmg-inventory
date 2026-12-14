@@ -29,12 +29,15 @@ export function fromPaisa(paisa: unknown): string {
   return `${n < 0 ? '-' : ''}${Math.trunc(Math.abs(n) / 100)}.${String(Math.abs(n % 100)).padStart(2, '0')}`
 }
 
-/** For reading: "৳1,250.50". */
-export const money = (paisa: unknown) => {
-  const taka = fromPaisa(paisa).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
+const SYMBOLS: Record<string, string> = { BDT: '৳', USD: '$', EUR: '€', CNY: 'CN¥', INR: '₹' }
 
-  // The minus goes first: after the ৳ it is nearly invisible.
-  return taka.startsWith('-') ? `-৳${taka.slice(1)}` : `৳${taka}`
+/** For reading: "৳1,250.50"; pass the document's currency for "$1,250.50". */
+export const money = (paisa: unknown, currency = 'BDT') => {
+  const taka = fromPaisa(paisa).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
+  const symbol = SYMBOLS[currency] ?? `${currency} `
+
+  // The minus goes first: after the symbol it is nearly invisible.
+  return taka.startsWith('-') ? `-${symbol}${taka.slice(1)}` : `${symbol}${taka}`
 }
 
 /** "100.0000" -> "100", "0.5000" -> "0.5": the API's exact decimals without trailing zeros. */

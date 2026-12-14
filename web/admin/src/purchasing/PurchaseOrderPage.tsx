@@ -97,7 +97,7 @@ export function PurchaseOrderPage() {
             { name: 'material_id', label: 'Material', options: materials },
             { name: 'certification_id', label: 'Certification', options: certifications, blank: 'None' },
             { name: 'quantity', label: 'Quantity (stock unit)' },
-            { name: 'unit_price', label: 'Price per unit (৳)' },
+            { name: 'unit_price', label: `Price per unit (${po.currency})` },
           ]}
           initial={po.lines.map((l) => ({ material_id: String(l.material_id), certification_id: String(l.certification_id ?? ''), quantity: qty(l.quantity), unit_price: fromPaisa(l.unit_price) }))}
           onSave={(lines) =>
@@ -110,10 +110,10 @@ export function PurchaseOrderPage() {
       ) : (
         <Table
           headers={['Material', 'Certification', 'Ordered', 'Received', 'Waiting', 'Still due', 'Price', 'Amount']}
-          rows={po.lines.map((l) => [`${l.material_code} - ${l.material}`, l.certification ?? '-', `${qty(l.quantity)} ${l.unit}`, qty(l.received), qty(l.pending), qty(l.outstanding), money(l.unit_price), money(l.amount)])}
+          rows={po.lines.map((l) => [`${l.material_code} - ${l.material}`, l.certification ?? '-', `${qty(l.quantity)} ${l.unit}`, qty(l.received), qty(l.pending), qty(l.outstanding), money(l.unit_price, po.currency), money(l.amount, po.currency)])}
         />
       )}
-      <p className="text-right font-semibold">Total: {money(po.total_amount)}</p>
+      <p className="text-right font-semibold">Total: {money(po.total_amount, po.currency)}</p>
 
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Check-ins</h2>
@@ -143,7 +143,7 @@ export function PurchaseOrderPage() {
             ['Supplier', po.supplier],
             ['Date', po.order_date],
             ['Expected', po.expected_date ?? '-'],
-            ['Total', money(po.total_amount)],
+            ['Total', money(po.total_amount, po.currency)],
           ]}
           columns={[
             { key: 'material', header: 'Material' },
@@ -151,7 +151,7 @@ export function PurchaseOrderPage() {
             { key: 'price', header: 'Price', align: 'right' },
             { key: 'amount', header: 'Amount', align: 'right' },
           ]}
-          rows={po.lines.map((l) => ({ material: `${l.material_code} - ${l.material}${l.certification ? ` (${l.certification})` : ''}`, quantity: `${qty(l.quantity)} ${l.unit}`, price: money(l.unit_price), amount: money(l.amount) }))}
+          rows={po.lines.map((l) => ({ material: `${l.material_code} - ${l.material}${l.certification ? ` (${l.certification})` : ''}`, quantity: `${qty(l.quantity)} ${l.unit}`, price: money(l.unit_price, po.currency), amount: money(l.amount, po.currency) }))}
           signatures={['Prepared by', 'Approved by', 'Supplier']}
         />
       </PrintDialog>

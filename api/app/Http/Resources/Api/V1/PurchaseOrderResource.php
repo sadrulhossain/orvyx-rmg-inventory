@@ -29,6 +29,7 @@ class PurchaseOrderResource extends JsonResource
             'expected_date' => $this->expected_date?->toDateString(),
             'ownership' => $this->ownership,
             'currency' => $this->currency,
+            'exchange_rate' => $this->exchange_rate,
             'payment_terms_days' => $this->payment_terms_days,
             'note' => $this->note,
             'status' => $this->getAttribute('status'),
