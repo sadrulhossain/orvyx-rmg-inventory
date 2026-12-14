@@ -5,6 +5,7 @@ namespace App\Http\Requests\Api\V1;
 use App\Models\Supplier;
 use App\Rules\UniqueInsensitive;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSupplierRequest extends FormRequest
 {
@@ -31,6 +32,17 @@ class StoreSupplierRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'active' => ['sometimes', 'boolean'],
+            'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
+            'payment_terms_days' => ['nullable', 'integer', 'between:0,365'],
+            'lead_time_days' => ['nullable', 'integer', 'between:0,365'],
+            'tax_number' => ['nullable', 'string', 'max:40'],
+            'bank_details' => ['nullable', 'string', 'max:500'],
+            'credit_limit' => ['nullable', 'integer', 'between:0,100000000000000'],
+            'contacts' => ['sometimes', 'array', 'max:20'],
+            'contacts.*.name' => ['required', 'string', 'max:120'],
+            'contacts.*.role' => ['nullable', 'string', 'max:80'],
+            'contacts.*.phone' => ['nullable', 'string', 'max:40'],
+            'contacts.*.email' => ['nullable', 'email', 'max:255'],
         ];
     }
 }

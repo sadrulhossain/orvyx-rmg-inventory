@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class InvoiceController extends Controller
@@ -97,6 +98,8 @@ class InvoiceController extends Controller
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'amount' => ['required', 'integer', 'between:0,100000000000000'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
+            'tax_amount' => ['sometimes', 'integer', 'between:0,100000000000000'],
         ];
     }
 

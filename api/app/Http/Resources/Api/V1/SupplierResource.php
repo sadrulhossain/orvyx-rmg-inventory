@@ -22,6 +22,13 @@ class SupplierResource extends JsonResource
             'email' => $this->email,
             'address' => $this->address,
             'active' => $this->active,
+            'currency' => $this->currency,
+            'payment_terms_days' => $this->payment_terms_days,
+            'lead_time_days' => $this->lead_time_days,
+            'tax_number' => $this->tax_number,
+            'bank_details' => $this->bank_details,
+            'credit_limit' => $this->credit_limit,
+            'contacts' => $this->contacts->map(fn ($c) => ['name' => $c->name, 'role' => $c->role, 'phone' => $c->phone, 'email' => $c->email])->all(),
         ];
     }
 }

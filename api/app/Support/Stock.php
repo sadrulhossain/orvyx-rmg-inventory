@@ -33,6 +33,7 @@ final class Stock
             'entry_date' => $date,
             'source_type' => class_basename($source),
             'source_id' => $source->getKey(),
+            'unit_cost' => $lot->unit_price,
             'created_by' => Station::actorId(),
         ]);
     }

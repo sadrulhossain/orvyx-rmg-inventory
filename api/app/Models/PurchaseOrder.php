@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $order_date
  * @property Carbon|null $expected_date
  */
-#[Fillable(['supplier_id', 'requisition_id', 'order_id', 'order_date', 'expected_date', 'ownership', 'note'])]
+#[Fillable(['supplier_id', 'requisition_id', 'order_id', 'order_date', 'expected_date', 'ownership', 'note', 'currency', 'payment_terms_days'])]
 class PurchaseOrder extends Model implements Attachable
 {
     use Auditable;
