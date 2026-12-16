@@ -3603,6 +3603,21 @@
                                             "null"
                                         ],
                                         "format": "date"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "BDT",
+                                            "USD",
+                                            "EUR",
+                                            "CNY",
+                                            "INR"
+                                        ]
+                                    },
+                                    "tax_amount": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000000000000
                                     }
                                 },
                                 "required": [
@@ -3739,6 +3754,21 @@
                                             "null"
                                         ],
                                         "format": "date"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "BDT",
+                                            "USD",
+                                            "EUR",
+                                            "CNY",
+                                            "INR"
+                                        ]
+                                    },
+                                    "tax_amount": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000000000000
                                     }
                                 }
                             }
@@ -9386,6 +9416,9 @@
                                                     "party": {
                                                         "type": "string"
                                                     },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
                                                     "not_due": {
                                                         "type": "integer"
                                                     },
@@ -9411,6 +9444,7 @@
                                                 "required": [
                                                     "party_id",
                                                     "party",
+                                                    "currency",
                                                     "not_due",
                                                     "days_30",
                                                     "days_60",
@@ -9444,7 +9478,7 @@
         "/v1/statements/{direction}/{party}": {
             "get": {
                 "operationId": "partyAccount.statement",
-                "summary": "Statement of one supplier or buyer",
+                "summary": "Statement of one supplier or buyer in one currency",
                 "tags": [
                     "PartyAccount"
                 ],
@@ -9480,13 +9514,20 @@
                                                 "party": {
                                                     "type": "string"
                                                 },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "currencies": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
                                                 "opening": {
-                                                    "type": "integer",
-                                                    "const": 0
+                                                    "type": "integer"
                                                 },
                                                 "closing": {
-                                                    "type": "integer",
-                                                    "const": 0
+                                                    "type": "integer"
                                                 },
                                                 "lines": {
                                                     "type": "array",
@@ -9509,8 +9550,7 @@
                                                                 "type": "integer"
                                                             },
                                                             "balance": {
-                                                                "type": "integer",
-                                                                "const": 0
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
@@ -9526,6 +9566,8 @@
                                             },
                                             "required": [
                                                 "party",
+                                                "currency",
+                                                "currencies",
                                                 "opening",
                                                 "closing",
                                                 "lines"
@@ -9551,7 +9593,7 @@
         "/v1/statements/{direction}/{party}/export": {
             "get": {
                 "operationId": "partyAccount.export",
-                "summary": "Export a statement as CSV, amounts in paisa",
+                "summary": "Export a statement as CSV, amounts in minor units of its currency",
                 "tags": [
                     "PartyAccount"
                 ],
@@ -9608,7 +9650,7 @@
         "/v1/payments/open-invoices": {
             "get": {
                 "operationId": "payment.openInvoices",
-                "summary": "A party's invoices that can still take money",
+                "summary": "A party's invoices in one currency (BDT unless given) that can still take money",
                 "tags": [
                     "Payment"
                 ],
@@ -9631,6 +9673,20 @@
                         "required": true,
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "BDT",
+                                "USD",
+                                "EUR",
+                                "CNY",
+                                "INR"
+                            ]
                         }
                     }
                 ],
@@ -9856,7 +9912,7 @@
             },
             "post": {
                 "operationId": "payments.store",
-                "description": "Amounts are integer paisa. It counts only after approval. What is not allocated is an advance.",
+                "description": "Amounts are integer minor units (paisa, cents) of `currency`, BDT unless given. A foreign payment needs\n`exchange_rate`, the BDT for one unit, and pays only invoices in its currency. It counts only after\napproval. What is not allocated is an advance.",
                 "summary": "Record a payment or receipt",
                 "tags": [
                     "Payment"
@@ -9874,6 +9930,23 @@
                                             "supplier_payment",
                                             "buyer_receipt"
                                         ]
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "BDT",
+                                            "USD",
+                                            "EUR",
+                                            "CNY",
+                                            "INR"
+                                        ]
+                                    },
+                                    "exchange_rate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "maximum": 100000
                                     },
                                     "supplier_id": {
                                         "type": [
@@ -10904,6 +10977,31 @@
                                         ],
                                         "maxLength": 500
                                     },
+                                    "currency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "BDT",
+                                            "USD",
+                                            "EUR",
+                                            "CNY",
+                                            "INR"
+                                        ]
+                                    },
+                                    "exchange_rate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "maximum": 100000
+                                    },
+                                    "payment_terms_days": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 365
+                                    },
                                     "requisition_id": {
                                         "type": [
                                             "integer",
@@ -11082,6 +11180,31 @@
                                             "null"
                                         ],
                                         "maxLength": 500
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "enum": [
+                                            "BDT",
+                                            "USD",
+                                            "EUR",
+                                            "CNY",
+                                            "INR"
+                                        ]
+                                    },
+                                    "exchange_rate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "maximum": 100000
+                                    },
+                                    "payment_terms_days": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 365
                                     }
                                 }
                             }
@@ -17980,6 +18103,12 @@
                     "amount": {
                         "type": "integer"
                     },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "tax_amount": {
+                        "type": "integer"
+                    },
                     "paid": {
                         "type": "integer"
                     },
@@ -18006,6 +18135,8 @@
                     "invoice_date",
                     "due_date",
                     "amount",
+                    "currency",
+                    "tax_amount",
                     "paid",
                     "balance",
                     "status"
@@ -18590,6 +18721,16 @@
                     "amount": {
                         "type": "integer"
                     },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "exchange_rate": {
+                        "type": "string"
+                    },
+                    "bdt_amount": {
+                        "type": "integer",
+                        "description": "What the payment is worth in taka (paisa) at its own rate."
+                    },
                     "unallocated": {
                         "type": "integer"
                     },
@@ -18633,6 +18774,9 @@
                     "payment_date",
                     "transaction_number",
                     "amount",
+                    "currency",
+                    "exchange_rate",
+                    "bdt_amount",
                     "unallocated",
                     "note",
                     "status",
@@ -18690,6 +18834,18 @@
                     "ownership": {
                         "type": "string"
                     },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "exchange_rate": {
+                        "type": "string"
+                    },
+                    "payment_terms_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "note": {
                         "type": [
                             "string",
@@ -18734,6 +18890,9 @@
                     "order_date",
                     "expected_date",
                     "ownership",
+                    "currency",
+                    "exchange_rate",
+                    "payment_terms_days",
                     "note",
                     "status",
                     "next_statuses"
@@ -19486,6 +19645,92 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "BDT",
+                            "USD",
+                            "EUR",
+                            "CNY",
+                            "INR"
+                        ]
+                    },
+                    "payment_terms_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 365
+                    },
+                    "lead_time_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 365
+                    },
+                    "tax_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "bank_details": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "credit_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100000000000000
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "maxLength": 120
+                                },
+                                "role": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 80
+                                },
+                                "phone": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 40
+                                },
+                                "email": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "email",
+                                    "maxLength": 255
+                                }
+                            },
+                            "required": [
+                                "name"
+                            ]
+                        },
+                        "maxItems": 20
                     }
                 },
                 "required": [
@@ -19727,6 +19972,45 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "payment_terms_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "lead_time_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tax_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "bank_details": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "credit_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [
@@ -19738,7 +20022,14 @@
                     "phone",
                     "email",
                     "address",
-                    "active"
+                    "active",
+                    "currency",
+                    "payment_terms_days",
+                    "lead_time_days",
+                    "tax_number",
+                    "bank_details",
+                    "credit_limit",
+                    "contacts"
                 ],
                 "title": "SupplierResource"
             },
@@ -20368,6 +20659,89 @@
                     },
                     "active": {
                         "type": "boolean"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "BDT",
+                            "USD",
+                            "EUR",
+                            "CNY",
+                            "INR"
+                        ]
+                    },
+                    "payment_terms_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 365
+                    },
+                    "lead_time_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 365
+                    },
+                    "tax_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 40
+                    },
+                    "bank_details": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "credit_limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100000000000000
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "maxLength": 120
+                                },
+                                "role": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 80
+                                },
+                                "phone": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 40
+                                },
+                                "email": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "email",
+                                    "maxLength": 255
+                                }
+                            }
+                        },
+                        "maxItems": 20
                     }
                 },
                 "title": "UpdateSupplierRequest"

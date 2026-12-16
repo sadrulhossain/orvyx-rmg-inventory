@@ -1477,7 +1477,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Statement of one supplier or buyer */
+        /** Statement of one supplier or buyer in one currency */
         get: operations["partyAccount.statement"];
         put?: never;
         post?: never;
@@ -1494,7 +1494,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export a statement as CSV, amounts in paisa */
+        /** Export a statement as CSV, amounts in minor units of its currency */
         get: operations["partyAccount.export"];
         put?: never;
         post?: never;
@@ -1511,7 +1511,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A party's invoices that can still take money */
+        /** A party's invoices in one currency (BDT unless given) that can still take money */
         get: operations["payment.openInvoices"];
         put?: never;
         post?: never;
@@ -1533,7 +1533,9 @@ export interface paths {
         put?: never;
         /**
          * Record a payment or receipt
-         * @description Amounts are integer paisa. It counts only after approval. What is not allocated is an advance.
+         * @description Amounts are integer minor units (paisa, cents) of `currency`, BDT unless given. A foreign payment needs
+         *     `exchange_rate`, the BDT for one unit, and pays only invoices in its currency. It counts only after
+         *     approval. What is not allocated is an advance.
          */
         post: operations["payments.store"];
         delete?: never;
@@ -2948,6 +2950,8 @@ export interface components {
             invoice_date: string;
             due_date: string | null;
             amount: number;
+            currency: string;
+            tax_amount: number;
             paid: number;
             balance: number;
             /** @enum {string} */
@@ -3100,6 +3104,10 @@ export interface components {
             payment_date: string;
             transaction_number: unknown;
             amount: number;
+            currency: string;
+            exchange_rate: string;
+            /** @description What the payment is worth in taka (paisa) at its own rate. */
+            bdt_amount: number;
             unallocated: number;
             note: unknown;
             status: unknown;
@@ -3124,6 +3132,9 @@ export interface components {
             order_date: string;
             expected_date: string | null;
             ownership: string;
+            currency: string;
+            exchange_rate: string;
+            payment_terms_days: number | null;
             note: string | null;
             status: unknown;
             next_statuses: unknown[];
@@ -3330,6 +3341,20 @@ export interface components {
             email?: string | null;
             address?: string | null;
             active?: boolean;
+            /** @enum {string} */
+            currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+            payment_terms_days?: number | null;
+            lead_time_days?: number | null;
+            tax_number?: string | null;
+            bank_details?: string | null;
+            credit_limit?: number | null;
+            contacts?: {
+                name: string;
+                role?: string | null;
+                phone?: string | null;
+                /** Format: email */
+                email?: string | null;
+            }[];
         };
         /** StoreUnitConversionRequest */
         StoreUnitConversionRequest: {
@@ -3387,6 +3412,13 @@ export interface components {
             email: string | null;
             address: string | null;
             active: boolean;
+            currency: string;
+            payment_terms_days: number | null;
+            lead_time_days: number | null;
+            tax_number: string | null;
+            bank_details: string | null;
+            credit_limit: number | null;
+            contacts: string[];
         };
         /** SyncStyleBomRequest */
         SyncStyleBomRequest: {
@@ -3544,6 +3576,20 @@ export interface components {
             email?: string | null;
             address?: string | null;
             active?: boolean;
+            /** @enum {string} */
+            currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+            payment_terms_days?: number | null;
+            lead_time_days?: number | null;
+            tax_number?: string | null;
+            bank_details?: string | null;
+            credit_limit?: number | null;
+            contacts?: {
+                name?: string;
+                role?: string | null;
+                phone?: string | null;
+                /** Format: email */
+                email?: string | null;
+            }[];
         };
         /** UpdateUnitConversionRequest */
         UpdateUnitConversionRequest: {
@@ -5225,6 +5271,9 @@ export interface operations {
                     amount: number;
                     /** Format: date */
                     due_date?: string | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    tax_amount?: number;
                 };
             };
         };
@@ -5293,6 +5342,9 @@ export interface operations {
                     amount?: number;
                     /** Format: date */
                     due_date?: string | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    tax_amount?: number;
                 };
             };
         };
@@ -7673,6 +7725,7 @@ export interface operations {
                         data: {
                             party_id: number;
                             party: string;
+                            currency: string;
                             not_due: number;
                             days_30: number;
                             days_60: number;
@@ -7709,18 +7762,17 @@ export interface operations {
                     "application/json": {
                         data: {
                             party: string;
-                            /** @constant */
-                            opening: 0;
-                            /** @constant */
-                            closing: 0;
+                            currency: string;
+                            currencies: string[];
+                            opening: number;
+                            closing: number;
                             lines: {
                                 date: string;
                                 kind: string;
                                 reference: string;
                                 charge: number;
                                 paid: number;
-                                /** @constant */
-                                balance: 0;
+                                balance: number;
                             }[];
                         };
                     };
@@ -7760,6 +7812,7 @@ export interface operations {
             query: {
                 direction: "supplier_payment" | "buyer_receipt";
                 party_id: number;
+                currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
             };
             header?: never;
             path?: never;
@@ -7850,6 +7903,9 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     direction: "supplier_payment" | "buyer_receipt";
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    exchange_rate?: number | null;
                     supplier_id?: number | null;
                     buyer_id?: number | null;
                     payment_method_id: number;
@@ -8303,6 +8359,10 @@ export interface operations {
                     /** @enum {string} */
                     ownership?: "own" | "buyer_nominated";
                     note?: string | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    exchange_rate?: number | null;
+                    payment_terms_days?: number | null;
                     requisition_id?: number | null;
                 };
             };
@@ -8374,6 +8434,10 @@ export interface operations {
                     /** @enum {string} */
                     ownership?: "own" | "buyer_nominated";
                     note?: string | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
+                    exchange_rate?: number | null;
+                    payment_terms_days?: number | null;
                 };
             };
         };

@@ -12,6 +12,7 @@ interface OpenOrder {
   id: number
   number: string
   supplier: string
+  currency: string
   lines: { id: number; material: string; unit: string; ordered: string; outstanding: string }[]
 }
 
@@ -155,7 +156,7 @@ export function CheckInPage() {
         {input('challan_number', 'Challan number')}
         {!freeIssue && input('invoice_number', 'Invoice number')}
         {!freeIssue && input('invoice_date', 'Invoice date', 'date')}
-        {!freeIssue && input('invoice_amount', 'Invoice amount (৳)')}
+        {!freeIssue && input('invoice_amount', `Invoice amount (${order?.currency ?? 'BDT'})`)}
         {input('note', 'Note')}
       </div>
 

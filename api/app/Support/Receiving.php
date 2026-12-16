@@ -39,7 +39,7 @@ final class Receiving
                 'purchase_order_id' => $order?->id,
                 'supplier_id' => $supplierId,
                 'buyer_id' => $order === null ? $data['buyer_id'] : null,
-                'invoice_id' => $supplierId === null ? null : self::invoice((int) $supplierId, $data)?->id,
+                'invoice_id' => $supplierId === null ? null : self::invoice((int) $supplierId, $data, $order->currency ?? 'BDT')?->id,
                 'challan_number' => $data['challan_number'] ?? null,
                 'received_date' => $data['received_date'],
                 'note' => $data['note'] ?? null,
@@ -176,7 +176,7 @@ final class Receiving
     }
 
     /** @param  array<string, mixed>  $data */
-    private static function invoice(int $supplierId, array $data): ?Invoice
+    private static function invoice(int $supplierId, array $data, string $currency): ?Invoice
     {
         if (empty($data['invoice_number'])) {
             return null;
@@ -188,6 +188,7 @@ final class Receiving
                 'number' => $data['invoice_number'],
                 'invoice_date' => $data['invoice_date'] ?? $data['received_date'],
                 'amount' => $data['invoice_amount'] ?? 0,
+                'currency' => $currency,
             ]);
     }
 

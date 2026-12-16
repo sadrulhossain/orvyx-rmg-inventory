@@ -16,7 +16,7 @@ Covers what a garment factory's store and purchasing office does, from order req
 - Config holds what is fixed (permission keys, status flows, calculation rules); the database holds what clients change (roles, assignments, units, conversions). Defaults such as store divisions, certifications and payment methods are in config and overridden in the database.
 - Stock ledger: every receipt, issue, return, transfer, adjustment and damage is an append-only entry with lot, location, order and owner (own, buyer-nominated, free issue). Balances are sums of entries.
 - A lot carries its certificate; issuing it to an order whose certification needs it does not meet is refused.
-- A payment records date, direction, party, method, transaction number, proof and amount. Allocation rows link it to invoices; invoice status is calculated. Corrections are reversals; an unallocated remainder is an advance.
+- A payment records date, direction, party, method, transaction number, proof and amount. Allocation rows link it to invoices; invoice status is calculated. A payment is in one currency (with its BDT exchange rate) and is allocated only to invoices in it; no exchange gain or loss is worked out. Corrections are reversals; an unallocated remainder is an advance.
 - A style holds consumption per piece and wastage per material. An order copies it, so later style edits never change a running order.
 - Each shared computer signs in once as a station user limited to the store screens. Staff enter a short PIN to attribute each entry batch: hashed, limited attempts, audited. The PIN does not replace sign-in.
 

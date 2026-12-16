@@ -123,3 +123,35 @@ it('keeps the register from those without the permission and seeds methods once'
     $this->seed(DatabaseSeeder::class);
     expect(DB::table('payment_methods')->count())->toBe($count);
 });
+
+it('pays a foreign invoice in its own currency and keeps currencies apart', function (): void {
+    ($this->as)('accounts_officer');
+    $usd = Invoice::query()->create(['supplier_id' => $this->supplier->id, 'number' => 'USD-1', 'invoice_date' => '2026-01-06', 'amount' => 5000, 'currency' => 'USD']);
+    $payment = fn (array $extra, array $allocations, string $transaction) => $this->postJson('/api/v1/payments', [
+        'direction' => 'supplier_payment', 'supplier_id' => $this->supplier->id, 'payment_method_id' => $this->bank->id,
+        'payment_date' => '2026-02-01', 'transaction_number' => $transaction, 'amount' => 6000, 'allocations' => $allocations, ...$extra,
+    ]);
+    $toUsd = [['invoice_id' => $usd->id, 'amount' => 5000]];
+
+    $payment(['currency' => 'USD'], $toUsd, 'A')->assertUnprocessable()->assertJsonValidationErrors('exchange_rate', 'error.details');
+    $payment([], $toUsd, 'B')->assertUnprocessable();
+    $payment(['currency' => 'USD', 'exchange_rate' => 110], [['invoice_id' => $this->invoice->id, 'amount' => 1]], 'C')->assertUnprocessable();
+    $this->getJson("/api/v1/payments/open-invoices?direction=supplier_payment&party_id={$this->supplier->id}&currency=USD")->assertOk()
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.number', 'USD-1');
+
+    $id = $payment(['currency' => 'USD', 'exchange_rate' => '117.255'], $toUsd, 'D')->assertCreated()
+        ->assertJsonPath('data.currency', 'USD')->assertJsonPath('data.exchange_rate', '117.255000')->assertJsonPath('data.bdt_amount', 703530)->json('data.id');
+    $this->patchJson("/api/v1/invoices/{$usd->id}", ['currency' => 'EUR'])->assertUnprocessable();
+    ($this->approve)($id);
+
+    $this->getJson('/api/v1/ageing?direction=supplier_payment')->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.currency', 'BDT')->assertJsonPath('data.0.net', 10000)
+        ->assertJsonPath('data.1.currency', 'USD')->assertJsonPath('data.1.net', -1000);
+    $statement = "/api/v1/statements/supplier_payment/{$this->supplier->id}";
+    $this->getJson($statement)->assertOk()->assertJsonPath('data.currency', 'BDT')->assertJsonPath('data.closing', 10000)->assertJsonPath('data.currencies', ['BDT', 'USD']);
+    $this->getJson("{$statement}?currency=USD")->assertOk()->assertJsonPath('data.closing', -1000)->assertJsonCount(2, 'data.lines');
+
+    ($this->as)('general_manager');
+    $this->postJson("/api/v1/payments/{$id}/reversal", ['payment_date' => '2026-02-03', 'reason' => 'Returned'])->assertCreated()
+        ->assertJsonPath('data.currency', 'USD')->assertJsonPath('data.bdt_amount', -703530);
+});
