@@ -19,17 +19,17 @@ use Spatie\Permission\Models\Permission;
  * reversed by an opposite payment. What a payment does not allocate to invoices is an advance.
  * Invoice paid amounts and statuses are always calculated from the allocations.
  * A payment is in one currency and pays only invoices in that currency, so amounts of different currencies are
- * never added together. Buyer invoices are always BDT.
+ * never added together.
  */
 final class Payments
 {
     /** direction => where its party and invoices are. */
     private const SIDES = [
-        'supplier_payment' => ['party' => 'supplier_id', 'parties' => 'suppliers', 'invoices' => 'invoices', 'key' => 'invoice_id', 'currency' => 'i.currency', 'model' => Invoice::class, 'page' => '/invoices'],
-        'buyer_receipt' => ['party' => 'buyer_id', 'parties' => 'buyers', 'invoices' => 'buyer_invoices', 'key' => 'buyer_invoice_id', 'currency' => "'BDT'", 'model' => BuyerInvoice::class, 'page' => '/buyer-invoices'],
+        'supplier_payment' => ['party' => 'supplier_id', 'parties' => 'suppliers', 'invoices' => 'invoices', 'key' => 'invoice_id', 'model' => Invoice::class, 'page' => '/invoices'],
+        'buyer_receipt' => ['party' => 'buyer_id', 'parties' => 'buyers', 'invoices' => 'buyer_invoices', 'key' => 'buyer_invoice_id', 'model' => BuyerInvoice::class, 'page' => '/buyer-invoices'],
     ];
 
-    /** @return array{party: string, parties: string, invoices: string, key: string, currency: string, model: class-string<Invoice>|class-string<BuyerInvoice>, page: string} */
+    /** @return array{party: string, parties: string, invoices: string, key: string, model: class-string<Invoice>|class-string<BuyerInvoice>, page: string} */
     public static function side(string $direction): array
     {
         return self::SIDES[$direction];
@@ -81,7 +81,7 @@ final class Payments
                    i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
                                         where a.{$side['key']} = i.id and p.status in ('submitted', 'approved')), 0) as open
             from {$side['invoices']} i
-            where i.{$side['party']} = ? and {$side['currency']} = ?
+            where i.{$side['party']} = ? and i.currency = ?
             order by coalesce(i.due_date, i.invoice_date), i.id
             SQL, [$partyId, $currency]);
 
@@ -197,7 +197,7 @@ final class Payments
     {
         $side = self::side($direction);
         $currencies = array_map(fn (object $r) => (string) $r->currency, DB::select(<<<SQL
-            select {$side['currency']} as currency from {$side['invoices']} i where i.{$side['party']} = ?
+            select i.currency from {$side['invoices']} i where i.{$side['party']} = ?
             union
             select p.currency from payments p where p.{$side['party']} = ? and p.status = 'approved'
             order by currency
@@ -206,7 +206,7 @@ final class Payments
         $rows = DB::select(<<<SQL
             select * from (
                 select i.invoice_date as date, 'invoice' as kind, i.number as reference, i.amount as charge, 0 as paid, i.id
-                from {$side['invoices']} i where i.{$side['party']} = ? and {$side['currency']} = ?
+                from {$side['invoices']} i where i.{$side['party']} = ? and i.currency = ?
                 union all
                 select p.payment_date, case when p.reverses_id is null then 'payment' else 'reversal' end, p.number, 0, p.amount, p.id
                 from payments p where p.{$side['party']} = ? and p.status = 'approved' and p.currency = ?
@@ -247,7 +247,7 @@ final class Payments
         $today = self::today();
         $rows = DB::select(<<<SQL
             with due as (
-                select i.{$side['party']} as party_id, {$side['currency']} as currency, ?::date - coalesce(i.due_date, i.invoice_date) as days,
+                select i.{$side['party']} as party_id, i.currency, ?::date - coalesce(i.due_date, i.invoice_date) as days,
                        i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
                                             where a.{$side['key']} = i.id and p.status = 'approved'), 0) as open
                 from {$side['invoices']} i
@@ -368,7 +368,7 @@ final class Payments
                 throw ValidationException::withMessages(['allocations' => 'An invoice does not belong to this party.']);
             }
 
-            $currency = $invoice instanceof Invoice ? $invoice->currency : 'BDT';
+            $currency = (string) $invoice->getAttribute('currency');
 
             if ($currency !== $payment->currency) {
                 throw ValidationException::withMessages(['allocations' => "Invoice {$invoice->getAttribute('number')} is in {$currency}, the payment is in {$payment->currency}."]);

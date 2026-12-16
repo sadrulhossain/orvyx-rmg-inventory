@@ -252,7 +252,7 @@ export interface paths {
         /** List buyer invoices with what is paid */
         get: operations["buyer-invoices.index"];
         put?: never;
-        /** Record a buyer invoice. `amount` is integer paisa */
+        /** Record a buyer invoice. `amount` is integer minor units of `currency`, BDT unless given */
         post: operations["buyer-invoices.store"];
         delete?: never;
         options?: never;
@@ -2894,6 +2894,7 @@ export interface components {
             invoice_date: string;
             due_date: string | null;
             amount: number;
+            currency: string;
             paid: number;
             balance: number;
             /** @enum {string} */
@@ -4456,6 +4457,8 @@ export interface operations {
                     /** Format: date */
                     due_date?: string | null;
                     amount: number;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
                 };
             };
         };
@@ -4525,6 +4528,8 @@ export interface operations {
                     /** Format: date */
                     due_date?: string | null;
                     amount?: number;
+                    /** @enum {string} */
+                    currency?: "BDT" | "USD" | "EUR" | "CNY" | "INR";
                 };
             };
         };

@@ -23,6 +23,7 @@ class BuyerInvoiceResource extends JsonResource
             'invoice_date' => $this->invoice_date->toDateString(),
             'due_date' => $this->due_date?->toDateString(),
             'amount' => $this->amount,
+            'currency' => $this->currency,
             'paid' => (int) $this->getAttribute('paid'),
             'balance' => $this->amount - (int) $this->getAttribute('paid'),
             'status' => Payments::status($this->amount, (int) $this->getAttribute('paid')),

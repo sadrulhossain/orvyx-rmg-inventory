@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class BuyerInvoiceController extends Controller
@@ -36,7 +37,7 @@ class BuyerInvoiceController extends Controller
         return $this->resource($buyerInvoice);
     }
 
-    /** Record a buyer invoice. `amount` is integer paisa. */
+    /** Record a buyer invoice. `amount` is integer minor units of `currency`, BDT unless given. */
     public function store(Request $request): BuyerInvoiceResource
     {
         Gate::authorize('create', BuyerInvoice::class);
@@ -53,6 +54,10 @@ class BuyerInvoiceController extends Controller
 
         if ($allocated !== 0 && isset($data['buyer_id']) && (int) $data['buyer_id'] !== (int) $buyerInvoice->getAttribute('buyer_id')) {
             throw ValidationException::withMessages(['buyer_id' => 'Payments are allocated to this invoice, so its buyer cannot change.']);
+        }
+
+        if ($allocated !== 0 && isset($data['currency']) && $data['currency'] !== $buyerInvoice->currency) {
+            throw ValidationException::withMessages(['currency' => 'Payments are allocated to this invoice, so its currency cannot change.']);
         }
 
         if (isset($data['amount']) && (int) $data['amount'] < $allocated) {
@@ -91,6 +96,7 @@ class BuyerInvoiceController extends Controller
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
             'amount' => ['required', 'integer', 'between:1,100000000000000'],
+            'currency' => ['sometimes', 'string', Rule::in(config('inventory.currencies'))],
         ];
     }
 }
