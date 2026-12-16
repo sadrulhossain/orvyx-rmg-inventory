@@ -3,7 +3,7 @@ import { useAuth } from '../auth/store'
 import { CrudPage, type CrudConfig, type CrudField } from '../components/CrudPage'
 import { Icon } from '../components/Icon'
 import { today, type Option } from '../merch/data'
-import { fromPaisa, labelOf, money, toPaisa } from '../purchasing/data'
+import { CURRENCIES, fromPaisa, labelOf, money, toPaisa } from '../purchasing/data'
 import { DIRECTIONS, INVOICE_STATUSES, PAYMENT_STATUSES } from './data'
 
 const pick = (name: string, label: string, resource: string, required = true): CrudField => ({
@@ -68,8 +68,8 @@ export const accounts: CrudConfig[] = [
       { key: 'order', header: 'Order' },
       { key: 'invoice_date', header: 'Date', sortable: true },
       { key: 'due_date', header: 'Due', sortable: true },
-      { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount, String(r.currency ?? 'BDT')) },
-      { key: 'balance', header: 'To be paid', render: (r) => money(r.balance, String(r.currency ?? 'BDT')) },
+      { key: 'amount', header: 'Amount', sortable: true, render: (r) => money(r.amount, String(r.currency)) },
+      { key: 'balance', header: 'To be paid', render: (r) => money(r.balance, String(r.currency)) },
       { key: 'status', header: 'Status', render: (r) => labelOf(INVOICE_STATUSES, r.status) },
     ],
     fields: [
@@ -78,7 +78,8 @@ export const accounts: CrudConfig[] = [
       { name: 'number', label: 'Invoice number', required: true },
       { name: 'invoice_date', label: 'Invoice date', type: 'date', required: true, initial: today() },
       { name: 'due_date', label: 'Due date', type: 'date' },
-      { name: 'amount', label: 'Amount (৳)', required: true },
+      { name: 'currency', label: 'Currency', type: 'select', required: true, initial: 'BDT', options: CURRENCIES },
+      { name: 'amount', label: 'Amount', required: true },
     ],
     toForm: (r) => ({ ...r, amount: fromPaisa(r.amount) }),
     toPayload: (body) => ({ ...body, amount: toPaisa(body.amount) }),

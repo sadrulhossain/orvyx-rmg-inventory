@@ -155,3 +155,23 @@ it('pays a foreign invoice in its own currency and keeps currencies apart', func
     $this->postJson("/api/v1/payments/{$id}/reversal", ['payment_date' => '2026-02-03', 'reason' => 'Returned'])->assertCreated()
         ->assertJsonPath('data.currency', 'USD')->assertJsonPath('data.bdt_amount', -703530);
 });
+
+it('receives a foreign buyer invoice in its own currency', function (): void {
+    ($this->as)('accounts_officer');
+    $buyer = Buyer::query()->create(['code' => 'BUY-1', 'name' => 'Brand']);
+    $invoice = $this->postJson('/api/v1/buyer-invoices', ['buyer_id' => $buyer->id, 'number' => 'EXP-1', 'invoice_date' => '2026-01-05', 'amount' => 8000, 'currency' => 'USD'])
+        ->assertCreated()->assertJsonPath('data.currency', 'USD')->json('data.id');
+    $receipt = fn (array $extra, string $transaction) => $this->postJson('/api/v1/payments', [
+        'direction' => 'buyer_receipt', 'buyer_id' => $buyer->id, 'payment_method_id' => $this->bank->id, 'payment_date' => '2026-02-01',
+        'transaction_number' => $transaction, 'amount' => 3000, 'allocations' => [['invoice_id' => $invoice, 'amount' => 3000]], ...$extra,
+    ]);
+
+    $receipt([], 'R1')->assertUnprocessable();
+    $id = $receipt(['currency' => 'USD', 'exchange_rate' => 110], 'R2')->assertCreated()->assertJsonPath('data.bdt_amount', 330000)->json('data.id');
+    $this->patchJson("/api/v1/buyer-invoices/{$invoice}", ['currency' => 'EUR'])->assertUnprocessable();
+    ($this->approve)($id);
+
+    $this->getJson("/api/v1/buyer-invoices/{$invoice}")->assertOk()->assertJsonPath('data.paid', 3000)->assertJsonPath('data.status', 'partly_paid');
+    $this->getJson('/api/v1/ageing?direction=buyer_receipt')->assertOk()->assertJsonPath('data.0.currency', 'USD')->assertJsonPath('data.0.net', 5000);
+    $this->getJson("/api/v1/statements/buyer_receipt/{$buyer->id}")->assertOk()->assertJsonPath('data.currency', 'USD')->assertJsonPath('data.closing', 5000);
+});

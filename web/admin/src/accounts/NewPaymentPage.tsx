@@ -80,19 +80,16 @@ export function NewPaymentPage() {
             {label('Transaction or cheque number')}
             <input className="field" {...field('transaction_number')} />
           </label>
-          {/* Buyer invoices are BDT only, so receipts are too. */}
-          {values.direction === 'supplier_payment' && (
-            <label>
-              {label('Currency')}
-              <select className="field" value={currency} onChange={(e) => choose({ currency: e.target.value, exchange_rate: '' })}>
-                {CURRENCIES.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <label>
+            {label('Currency')}
+            <select className="field" value={currency} onChange={(e) => choose({ currency: e.target.value, exchange_rate: '' })}>
+              {CURRENCIES.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
           {currency !== 'BDT' && (
             <label>
               {label(`Exchange rate (৳ for 1 ${currency})`)}

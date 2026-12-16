@@ -63,11 +63,9 @@ class PaymentController extends Controller
     public function store(Request $request): PaymentResource
     {
         Gate::authorize('create', Payment::class);
-        // Buyer invoices are BDT only, so a receipt is too.
-        $currencies = $request->input('direction') === 'buyer_receipt' ? Rule::in(['BDT']) : $this->currencies();
         $data = $request->validate([
             'direction' => ['required', $this->directions()],
-            'currency' => ['sometimes', 'string', $currencies],
+            'currency' => ['sometimes', 'string', $this->currencies()],
             'exchange_rate' => [Rule::requiredIf(fn () => $request->input('currency', 'BDT') !== 'BDT'), 'nullable', 'numeric', 'decimal:0,6', 'gt:0', 'max:100000'],
             'supplier_id' => ['required_if:direction,supplier_payment', 'nullable', 'integer', 'exists:suppliers,id'],
             'buyer_id' => ['required_if:direction,buyer_receipt', 'nullable', 'integer', 'exists:buyers,id'],
