@@ -47,6 +47,7 @@ class DeliveryController extends Controller
                 'id' => $order->id,
                 'number' => $order->getAttribute('number'),
                 'supplier' => $order->supplier?->name,
+                'currency' => $order->currency,
                 'lines' => $order->lines->map(fn (PurchaseOrderLine $line) => [
                     'id' => $line->id,
                     'material' => $line->material?->code.' - '.$line->material?->name,

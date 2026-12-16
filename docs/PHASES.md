@@ -17,6 +17,6 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RI9 | Data rule: supplier terms and contacts, cost on ledger entries, invoice terms | 1.5 | `feature/phase-ri9-data-rule-extension-fields` |
 | [x] | RI10 | Admin screens for supplier terms and contacts, currency and tax on orders and invoices | 0.5 | `feature/phase-ri10-admin-supplier-fields` |
 | [x] | RI11 | Testing and hardening: main-flow tests, currency display, clearable number fields, version check | 3 | `feature/phase-ri11-testing-hardening` |
-| [ ] | RI12 | Payments in foreign currency: currency and exchange rate on payments, allocation to foreign invoices | 1 | `feature/phase-ri12-foreign-currency-payments` |
+| [x] | RI12 | Payments in foreign currency: currency and exchange rate on payments, allocation to foreign invoices | 1 | `feature/phase-ri12-foreign-currency-payments` |
 
 Before RI2: collect blank factory forms (requisition slip, challan, GRN, invoice).

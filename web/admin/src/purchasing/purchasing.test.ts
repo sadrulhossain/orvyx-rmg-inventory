@@ -22,7 +22,7 @@ describe('money and quantities', () => {
 
 describe('check-in lines', () => {
   it('starts with what each order line still needs', () => {
-    const order = { id: 1, number: 'PO-1', supplier: 'Mill', lines: [{ id: 5, material: 'A', unit: 'm', ordered: '10.0000', outstanding: '4.5000' }, { id: 6, material: 'B', unit: 'm', ordered: '3.0000', outstanding: '0.0000' }] }
+    const order = { id: 1, number: 'PO-1', supplier: 'Mill', currency: 'BDT', lines: [{ id: 5, material: 'A', unit: 'm', ordered: '10.0000', outstanding: '4.5000' }, { id: 6, material: 'B', unit: 'm', ordered: '3.0000', outstanding: '0.0000' }] }
 
     expect(linesFor(order, '2')).toEqual([{ purchase_order_line_id: '5', location_id: '2', quantity: '4.5' }])
   })

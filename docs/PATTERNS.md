@@ -120,6 +120,7 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 ## Payments (RI5)
 - **Payment rules** live in `App\Support\Payments`: only approved payments count, approved ones are corrected by a reversal, never edited or deleted.
 - **Invoice paid, balance and status** are calculated (`Payments::withPaid()`, `Payments::status()`), never stored.
+- **Currencies**: a payment has `currency` and `exchange_rate` (BDT per unit) and pays only invoices in that currency; buyer invoices are BDT. Statements and ageing are per currency, never summed across.
 - **Scheduled work** is declared in `routes/console.php` with the factory's timezone; the php-scheduler service runs it.
 
 ## Reports and shared computers (RI6)

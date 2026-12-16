@@ -18,8 +18,10 @@ use LogicException;
  *
  * @property Carbon $payment_date
  * @property int $amount
+ * @property string $currency
+ * @property numeric-string $exchange_rate
  */
-#[Fillable(['number', 'direction', 'supplier_id', 'buyer_id', 'payment_method_id', 'payment_date', 'transaction_number', 'amount', 'note', 'reverses_id', 'recorded_by'])]
+#[Fillable(['number', 'direction', 'supplier_id', 'buyer_id', 'payment_method_id', 'payment_date', 'transaction_number', 'amount', 'currency', 'exchange_rate', 'note', 'reverses_id', 'recorded_by'])]
 class Payment extends Model implements Attachable
 {
     use Auditable;
@@ -33,7 +35,7 @@ class Payment extends Model implements Attachable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['payment_date' => 'date', 'amount' => 'integer'];
+        return ['payment_date' => 'date', 'amount' => 'integer', 'exchange_rate' => 'decimal:6'];
     }
 
     /** @return BelongsTo<Supplier, $this> */

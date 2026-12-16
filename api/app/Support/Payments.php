@@ -18,16 +18,18 @@ use Spatie\Permission\Models\Permission;
  * The payments register. Only approved payments count. Nothing approved is edited or deleted: a mistake is
  * reversed by an opposite payment. What a payment does not allocate to invoices is an advance.
  * Invoice paid amounts and statuses are always calculated from the allocations.
+ * A payment is in one currency and pays only invoices in that currency, so amounts of different currencies are
+ * never added together. Buyer invoices are always BDT.
  */
 final class Payments
 {
     /** direction => where its party and invoices are. */
     private const SIDES = [
-        'supplier_payment' => ['party' => 'supplier_id', 'parties' => 'suppliers', 'invoices' => 'invoices', 'key' => 'invoice_id', 'model' => Invoice::class, 'page' => '/invoices'],
-        'buyer_receipt' => ['party' => 'buyer_id', 'parties' => 'buyers', 'invoices' => 'buyer_invoices', 'key' => 'buyer_invoice_id', 'model' => BuyerInvoice::class, 'page' => '/buyer-invoices'],
+        'supplier_payment' => ['party' => 'supplier_id', 'parties' => 'suppliers', 'invoices' => 'invoices', 'key' => 'invoice_id', 'currency' => 'i.currency', 'model' => Invoice::class, 'page' => '/invoices'],
+        'buyer_receipt' => ['party' => 'buyer_id', 'parties' => 'buyers', 'invoices' => 'buyer_invoices', 'key' => 'buyer_invoice_id', 'currency' => "'BDT'", 'model' => BuyerInvoice::class, 'page' => '/buyer-invoices'],
     ];
 
-    /** @return array{party: string, parties: string, invoices: string, key: string, model: class-string<Invoice>|class-string<BuyerInvoice>, page: string} */
+    /** @return array{party: string, parties: string, invoices: string, key: string, currency: string, model: class-string<Invoice>|class-string<BuyerInvoice>, page: string} */
     public static function side(string $direction): array
     {
         return self::SIDES[$direction];
@@ -67,11 +69,11 @@ final class Payments
     }
 
     /**
-     * A party's invoices that can still take money.
+     * A party's invoices in one currency that can still take money.
      *
      * @return list<array{id: int, number: string, invoice_date: string, due_date: string|null, amount: int, open: int}>
      */
-    public static function openInvoices(string $direction, int $partyId): array
+    public static function openInvoices(string $direction, int $partyId, string $currency = 'BDT'): array
     {
         $side = self::side($direction);
         $rows = DB::select(<<<SQL
@@ -79,9 +81,9 @@ final class Payments
                    i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
                                         where a.{$side['key']} = i.id and p.status in ('submitted', 'approved')), 0) as open
             from {$side['invoices']} i
-            where i.{$side['party']} = ?
+            where i.{$side['party']} = ? and {$side['currency']} = ?
             order by coalesce(i.due_date, i.invoice_date), i.id
-            SQL, [$partyId]);
+            SQL, [$partyId, $currency]);
 
         return array_values(array_map(fn (object $r) => [
             'id' => (int) $r->id,
@@ -111,6 +113,8 @@ final class Payments
                 'payment_date' => $data['payment_date'],
                 'transaction_number' => $data['transaction_number'] ?? null,
                 'amount' => $data['amount'],
+                'currency' => $data['currency'] ?? 'BDT',
+                'exchange_rate' => ($data['currency'] ?? 'BDT') === 'BDT' ? 1 : $data['exchange_rate'],
                 'note' => $data['note'] ?? null,
                 'recorded_by' => Auth::id(),
             ]);
@@ -160,7 +164,7 @@ final class Payments
             }
 
             $reversal = new Payment([
-                ...$payment->only(['direction', 'supplier_id', 'buyer_id', 'payment_method_id']),
+                ...$payment->only(['direction', 'supplier_id', 'buyer_id', 'payment_method_id', 'currency', 'exchange_rate']),
                 'number' => Documents::number('PAY', 'payment_numbers'),
                 'payment_date' => $date,
                 'amount' => -$payment->amount,
@@ -183,23 +187,31 @@ final class Payments
     }
 
     /**
-     * Invoices and approved payments of one party in date order. A positive balance is still to be paid,
-     * a negative one is an advance.
+     * Invoices and approved payments of one party in one currency, in date order. A positive balance is still to
+     * be paid, a negative one is an advance. Without a currency it is BDT, or the first one the party has if it
+     * has nothing in BDT.
      *
-     * @return array{opening: int, closing: int, lines: list<array{date: string, kind: string, reference: string, charge: int, paid: int, balance: int}>}
+     * @return array{currency: string, currencies: list<string>, opening: int, closing: int, lines: list<array{date: string, kind: string, reference: string, charge: int, paid: int, balance: int}>}
      */
-    public static function statement(string $direction, int $partyId, ?string $from, ?string $to): array
+    public static function statement(string $direction, int $partyId, ?string $from, ?string $to, ?string $currency = null): array
     {
         $side = self::side($direction);
+        $currencies = array_map(fn (object $r) => (string) $r->currency, DB::select(<<<SQL
+            select {$side['currency']} as currency from {$side['invoices']} i where i.{$side['party']} = ?
+            union
+            select p.currency from payments p where p.{$side['party']} = ? and p.status = 'approved'
+            order by currency
+            SQL, [$partyId, $partyId]));
+        $currency ??= $currencies === [] || in_array('BDT', $currencies, true) ? 'BDT' : $currencies[0];
         $rows = DB::select(<<<SQL
             select * from (
                 select i.invoice_date as date, 'invoice' as kind, i.number as reference, i.amount as charge, 0 as paid, i.id
-                from {$side['invoices']} i where i.{$side['party']} = ?
+                from {$side['invoices']} i where i.{$side['party']} = ? and {$side['currency']} = ?
                 union all
                 select p.payment_date, case when p.reverses_id is null then 'payment' else 'reversal' end, p.number, 0, p.amount, p.id
-                from payments p where p.{$side['party']} = ? and p.status = 'approved'
+                from payments p where p.{$side['party']} = ? and p.status = 'approved' and p.currency = ?
             ) s order by date, kind, id
-            SQL, [$partyId, $partyId]);
+            SQL, [$partyId, $currency, $partyId, $currency]);
 
         $balance = $opening = 0;
         $lines = [];
@@ -220,14 +232,14 @@ final class Payments
             $lines[] = ['date' => (string) $row->date, 'kind' => (string) $row->kind, 'reference' => (string) $row->reference, 'charge' => (int) $row->charge, 'paid' => (int) $row->paid, 'balance' => $balance];
         }
 
-        return ['opening' => $opening, 'closing' => $balance, 'lines' => $lines];
+        return ['currency' => $currency, 'currencies' => $currencies, 'opening' => $opening, 'closing' => $balance, 'lines' => $lines];
     }
 
     /**
-     * Per party: unpaid invoice amounts by days past due (the invoice date when there is no due date),
+     * Per party and currency: unpaid invoice amounts by days past due (the invoice date when there is no due date),
      * the unallocated advance, and the net.
      *
-     * @return list<array{party_id: int, party: string, not_due: int, days_30: int, days_60: int, days_90: int, older: int, advance: int, net: int}>
+     * @return list<array{party_id: int, party: string, currency: string, not_due: int, days_30: int, days_60: int, days_90: int, older: int, advance: int, net: int}>
      */
     public static function ageing(string $direction): array
     {
@@ -235,36 +247,40 @@ final class Payments
         $today = self::today();
         $rows = DB::select(<<<SQL
             with due as (
-                select i.{$side['party']} as party_id, ?::date - coalesce(i.due_date, i.invoice_date) as days,
+                select i.{$side['party']} as party_id, {$side['currency']} as currency, ?::date - coalesce(i.due_date, i.invoice_date) as days,
                        i.amount - coalesce((select sum(a.amount) from payment_allocations a join payments p on p.id = a.payment_id
                                             where a.{$side['key']} = i.id and p.status = 'approved'), 0) as open
                 from {$side['invoices']} i
             ), buckets as (
-                select party_id,
+                select party_id, currency,
                        coalesce(sum(open) filter (where days <= 0), 0) as not_due,
                        coalesce(sum(open) filter (where days between 1 and 30), 0) as days_30,
                        coalesce(sum(open) filter (where days between 31 and 60), 0) as days_60,
                        coalesce(sum(open) filter (where days between 61 and 90), 0) as days_90,
                        coalesce(sum(open) filter (where days > 90), 0) as older
-                from due where open > 0 group by party_id
+                from due where open > 0 group by party_id, currency
             ), advances as (
-                select p.{$side['party']} as party_id,
+                select p.{$side['party']} as party_id, p.currency,
                        sum(p.amount - coalesce((select sum(a.amount) from payment_allocations a where a.payment_id = p.id), 0)) as advance
                 from payments p where p.{$side['party']} is not null and p.status = 'approved'
-                group by p.{$side['party']}
+                group by p.{$side['party']}, p.currency
+            ), k as (
+                select party_id, currency from buckets
+                union
+                select party_id, currency from advances where advance <> 0
             )
-            select x.id as party_id, x.name as party,
+            select x.id as party_id, x.name as party, k.currency,
                    coalesce(b.not_due, 0) as not_due, coalesce(b.days_30, 0) as days_30, coalesce(b.days_60, 0) as days_60,
                    coalesce(b.days_90, 0) as days_90, coalesce(b.older, 0) as older, coalesce(v.advance, 0) as advance
-            from {$side['parties']} x
-            left join buckets b on b.party_id = x.id
-            left join advances v on v.party_id = x.id
-            where b.party_id is not null or coalesce(v.advance, 0) <> 0
-            order by x.name, x.id
+            from k
+            join {$side['parties']} x on x.id = k.party_id
+            left join buckets b on b.party_id = k.party_id and b.currency = k.currency
+            left join advances v on v.party_id = k.party_id and v.currency = k.currency
+            order by x.name, x.id, k.currency
             SQL, [$today]);
 
         return array_values(array_map(function (object $r): array {
-            $row = ['party_id' => (int) $r->party_id, 'party' => (string) $r->party, 'not_due' => (int) $r->not_due, 'days_30' => (int) $r->days_30, 'days_60' => (int) $r->days_60, 'days_90' => (int) $r->days_90, 'older' => (int) $r->older, 'advance' => (int) $r->advance];
+            $row = ['party_id' => (int) $r->party_id, 'party' => (string) $r->party, 'currency' => (string) $r->currency, 'not_due' => (int) $r->not_due, 'days_30' => (int) $r->days_30, 'days_60' => (int) $r->days_60, 'days_90' => (int) $r->days_90, 'older' => (int) $r->older, 'advance' => (int) $r->advance];
             $row['net'] = $row['not_due'] + $row['days_30'] + $row['days_60'] + $row['days_90'] + $row['older'] - $row['advance'];
 
             return $row;
@@ -350,6 +366,12 @@ final class Payments
 
             if ($invoice === null || (int) $invoice->getAttribute($side['party']) !== (int) $payment->getAttribute($side['party'])) {
                 throw ValidationException::withMessages(['allocations' => 'An invoice does not belong to this party.']);
+            }
+
+            $currency = $invoice instanceof Invoice ? $invoice->currency : 'BDT';
+
+            if ($currency !== $payment->currency) {
+                throw ValidationException::withMessages(['allocations' => "Invoice {$invoice->getAttribute('number')} is in {$currency}, the payment is in {$payment->currency}."]);
             }
 
             $open = (int) $invoice->getAttribute('amount') - self::committed($invoice);

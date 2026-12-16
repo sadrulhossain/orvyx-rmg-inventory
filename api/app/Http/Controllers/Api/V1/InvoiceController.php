@@ -63,6 +63,10 @@ class InvoiceController extends Controller
             throw ValidationException::withMessages(['supplier_id' => 'Payments are allocated to this invoice, so its supplier cannot change.']);
         }
 
+        if ($allocated !== 0 && isset($data['currency']) && $data['currency'] !== $invoice->currency) {
+            throw ValidationException::withMessages(['currency' => 'Payments are allocated to this invoice, so its currency cannot change.']);
+        }
+
         if (isset($data['amount']) && (int) $data['amount'] < $allocated) {
             throw ValidationException::withMessages(['amount' => 'This is less than what is already allocated to the invoice.']);
         }

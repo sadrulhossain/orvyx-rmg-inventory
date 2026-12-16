@@ -5,7 +5,7 @@ import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
 import { IconButton } from '../components/IconButton'
 import { showError, today } from '../merch/data'
-import { labelOf, money } from '../purchasing/data'
+import { labelOf, money, qty } from '../purchasing/data'
 import { PageHeader, Table, useRecord } from '../purchasing/ui'
 import { AllocationTable } from './Allocations'
 import { DIRECTIONS, PAYMENT_STATUSES } from './data'
@@ -21,6 +21,9 @@ interface Payment {
   payment_date: string
   transaction_number: string | null
   amount: number
+  currency: string
+  exchange_rate: string
+  bdt_amount: number
   unallocated: number
   note: string | null
   status: string
@@ -86,7 +89,8 @@ export function PaymentPage() {
           )
         }
       >
-        {labelOf(DIRECTIONS, p.direction)} · {p.party} · <strong>{money(p.amount)}</strong> · {p.payment_date} · {p.method}
+        {labelOf(DIRECTIONS, p.direction)} · {p.party} · <strong>{money(p.amount, p.currency)}</strong>
+        {p.currency !== 'BDT' ? ` at ${qty(p.exchange_rate)} = ${money(p.bdt_amount)}` : ''} · {p.payment_date} · {p.method}
         {p.transaction_number ? ` ${p.transaction_number}` : ''} · recorded by {p.recorded_by ?? '-'}
         {p.decided_by ? ` · decided by ${p.decided_by}` : ''} · <strong>{labelOf(PAYMENT_STATUSES, p.status)}</strong>
         {p.note ? ` · ${p.note}` : ''}
@@ -96,13 +100,13 @@ export function PaymentPage() {
 
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Allocated to invoices</h2>
-        <Table headers={['Invoice', 'Amount']} empty="Nothing allocated." rows={p.allocations.map((a) => [a.invoice, money(a.amount)])} />
+        <Table headers={['Invoice', 'Amount']} empty="Nothing allocated." rows={p.allocations.map((a) => [a.invoice, money(a.amount, p.currency)])} />
       </div>
 
       {open && p.unallocated > 0 && can('payments.create') && (
         <div className="space-y-2">
-          <h2 className="text-lg font-semibold">{`Advance of ${money(p.unallocated)}`}</h2>
-          <AllocationTable direction={p.direction} partyId={p.party_id} values={allocations} onChange={setAllocations} />
+          <h2 className="text-lg font-semibold">{`Advance of ${money(p.unallocated, p.currency)}`}</h2>
+          <AllocationTable direction={p.direction} partyId={p.party_id} currency={p.currency} values={allocations} onChange={setAllocations} />
           <div className="flex justify-end">
             <IconButton showText variant="primary" icon="save" label="Allocate" disabled={toAllocations(allocations).length === 0} onClick={() => void allocate()} />
           </div>

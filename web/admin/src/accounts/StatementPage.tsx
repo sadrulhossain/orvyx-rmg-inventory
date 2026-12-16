@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { api } from '../api'
 import { IconButton } from '../components/IconButton'
 import { PrintDialog, PrintDocument } from '../components/Print'
@@ -12,6 +12,8 @@ import { isDirection } from './data'
 
 interface Statement {
   party: string
+  currency: string
+  currencies: string[]
   opening: number
   closing: number
   lines: { date: string; kind: string; reference: string; charge: number; paid: number; balance: number }[]
@@ -24,7 +26,9 @@ export function StatementPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [printing, setPrinting] = useState(false)
-  const params = Object.fromEntries(Object.entries({ from, to }).filter(([, v]) => v !== ''))
+  const [search, setSearch] = useSearchParams()
+  const currency = search.get('currency') ?? ''
+  const params = Object.fromEntries(Object.entries({ from, to, currency }).filter(([, v]) => v !== ''))
   const path = `/v1/statements/${direction}/${id}`
   const statement = useQuery({
     queryKey: ['record', path, params],
@@ -37,7 +41,8 @@ export function StatementPage() {
   if (!statement.data) return <p className="text-ink-muted">Loading...</p>
 
   const s = statement.data
-  const rows = s.lines.map((l) => [l.date, KINDS[l.kind] ?? l.kind, l.reference, l.charge ? money(l.charge) : '', l.paid ? money(l.paid) : '', money(l.balance)])
+  const amount = (v: number) => money(v, s.currency)
+  const rows = s.lines.map((l) => [l.date, KINDS[l.kind] ?? l.kind, l.reference, l.charge ? amount(l.charge) : '', l.paid ? amount(l.paid) : '', amount(l.balance)])
 
   return (
     <section className="space-y-4">
@@ -52,10 +57,22 @@ export function StatementPage() {
           </>
         }
       >
-        Brought forward {money(s.opening)} · balance <strong>{money(s.closing)}</strong> (a negative balance is an advance)
+        {s.currency} · brought forward {amount(s.opening)} · balance <strong>{amount(s.closing)}</strong> (a negative balance is an advance)
       </PageHeader>
 
       <div className="flex flex-wrap gap-3">
+        {s.currencies.length > 1 && (
+          <label>
+            <span className="text-sm text-ink-muted">Currency</span>
+            <select className="field" value={s.currency} onChange={(e) => setSearch({ currency: e.target.value }, { replace: true })}>
+              {s.currencies.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <span className="text-sm text-ink-muted">From</span>
           <input className="field" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -72,9 +89,10 @@ export function StatementPage() {
         <PrintDocument
           title={`Statement of ${s.party}`}
           fields={[
+            ['Currency', s.currency],
             ['Period', `${from || 'start'} to ${to || 'today'}`],
-            ['Brought forward', money(s.opening)],
-            ['Balance', money(s.closing)],
+            ['Brought forward', amount(s.opening)],
+            ['Balance', amount(s.closing)],
           ]}
           columns={[
             { key: 'date', header: 'Date' },
@@ -83,7 +101,7 @@ export function StatementPage() {
             { key: 'paid', header: 'Paid', align: 'right' },
             { key: 'balance', header: 'Balance', align: 'right' },
           ]}
-          rows={s.lines.map((l) => ({ date: l.date, reference: l.reference, charge: l.charge ? money(l.charge) : '', paid: l.paid ? money(l.paid) : '', balance: money(l.balance) }))}
+          rows={s.lines.map((l) => ({ date: l.date, reference: l.reference, charge: l.charge ? amount(l.charge) : '', paid: l.paid ? amount(l.paid) : '', balance: amount(l.balance) }))}
           signatures={['Prepared by', 'Confirmed by']}
         />
       </PrintDialog>
